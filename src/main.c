@@ -1,152 +1,17 @@
 // Phase Six: NEXUS – Labyrinth für den C64.
 //
-// Zwischenstand: Die Karte ist spielbar (Bewegung, Nebel, Fallen, Tagebuch, Ebenenwechsel,
-// Tod und Neustart). Der Kampfbildschirm fehlt noch – bis dahin gilt ein Kampf als gewonnen.
+// Zwischenstand: Erkundung und Kampf sind spielbar. Es fehlen noch Spielstand auf Diskette,
+// Archiv und Erfolgsliste sowie der Ton.
 #include <c64/vic.h>
 #include <c64/cia.h>
-#include <c64/joystick.h>
 #include "core/rng.h"
 #include "core/run.h"
 #include "ui/screen.h"
 #include "ui/texts.h"
 #include "ui/map.h"
+#include "ui/input.h"
+#include "ui/fight.h"
 
-// Vorführmodus für automatische Bildschirmtests (-dDEMO): Der Bot aus den Prüfläufen spielt,
-// Meldungen bestätigen sich selbst. Mit -dDEMO_STOP=<BLOCK_*> bleibt das Programm stehen,
-// sobald das entsprechende Fenster offen ist (7 = Labyrinth-Ereignis).
-#ifdef DEMO
-#include "core/bot.h"
-#ifndef DEMO_STOP
-#define DEMO_STOP 255
-#endif
-#ifndef DEMO_SEED
-#define DEMO_SEED 1
-#endif
-#define STOP_SHIFT 7
-static u8 demo_box;
-#endif
-
-// ---------------------------------------------------------------------------
-// Eingabe: Joystick in Port 2, Cursortasten oder H/J/K/L; Feuer, RETURN oder Leertaste bestätigt
-// ---------------------------------------------------------------------------
-
-enum { IN_NONE, IN_UP, IN_DOWN, IN_LEFT, IN_RIGHT, IN_FIRE, IN_OTHER };
-
-static u8 last_key;      // PETSCII der zuletzt gedrückten Taste (für den Cheat-Code)
-static u8 joy_wait;      // Bilder bis zur nächsten Wiederholung
-static bool joy_held;
-static bool fire_held;
-
-#define JOY_FIRST_DELAY 14
-#define JOY_REPEAT_DELAY 7
-
-static u8 read_key(void)
-{
-	return __asm {
-		jsr $ffe4
-		sta accu
-	};
-}
-
-// Einmal pro Bild aufrufen.
-static u8 input_poll(void)
-{
-#ifdef DEMO
-	u8 d = bot_next_dir();
-	return d == 255 ? IN_FIRE : IN_UP + d;
-#else
-	last_key = read_key();
-	switch (last_key)
-	{
-	case 145:
-	case 'K':
-		return IN_UP;
-	case 17:
-	case 'J':
-		return IN_DOWN;
-	case 157:
-	case 'H':
-		return IN_LEFT;
-	case 29:
-	case 'L':
-		return IN_RIGHT;
-	case 13:
-	case ' ':
-		return IN_FIRE;
-	case 0:
-		break;
-	default:
-		return IN_OTHER;
-	}
-
-	joy_poll(0);
-	if (joyb[0])
-	{
-		if (!fire_held)
-		{
-			fire_held = true;
-			return IN_FIRE;
-		}
-	}
-	else
-		fire_held = false;
-
-	u8 dir = joyy[0] < 0 ? IN_UP : joyy[0] > 0 ? IN_DOWN : joyx[0] < 0 ? IN_LEFT : joyx[0] > 0 ? IN_RIGHT : IN_NONE;
-	if (dir == IN_NONE)
-	{
-		joy_held = false;
-		joy_wait = 0;
-		return IN_NONE;
-	}
-	if (joy_wait > 0)
-	{
-		joy_wait--;
-		return IN_NONE;
-	}
-	joy_wait = joy_held ? JOY_REPEAT_DELAY : JOY_FIRST_DELAY;
-	joy_held = true;
-	return dir;
-#endif
-}
-
-static void wait_frames(u8 n)
-{
-	while (n--)
-		vic_waitFrame();
-}
-
-// Wartet auf Feuer/RETURN/Leertaste.
-static void wait_confirm(void)
-{
-#ifdef DEMO
-	if (demo_box == DEMO_STOP)
-		for (;;) ;
-	return;
-#else
-	// erst loslassen lassen, damit ein gehaltener Knopf nicht gleich bestätigt
-	for (;;)
-	{
-		vic_waitFrame();
-		if (input_poll() == IN_FIRE)
-			return;
-	}
-#endif
-}
-
-// Wartet auf irgendeine Eingabe.
-static void wait_any(void)
-{
-#ifdef DEMO
-	return;
-#else
-	for (;;)
-	{
-		vic_waitFrame();
-		if (input_poll() != IN_NONE)
-			return;
-	}
-#endif
-}
 
 // ---------------------------------------------------------------------------
 // Fenster über der Karte
@@ -205,7 +70,7 @@ static void play_events(void)
 static void handle_shift(void)
 {
 #ifdef DEMO
-	demo_box = STOP_SHIFT;
+	demo_box = DEMO_SHIFT;
 #endif
 	buf_reset();
 	buf_text(txt_shift_text);
@@ -255,26 +120,11 @@ static void handle_trap(void)
 	run_dismiss();
 }
 
-// Platzhalter, bis der Kampfbildschirm steht: Der Kampf gilt als gewonnen.
 static void handle_combat(void)
 {
-#ifdef DEMO
-	demo_box = BLOCK_COMBAT;
-#endif
-	buf_reset();
-	if (run.combat_elite)
-	{
-		buf_text(txt_elite);
-		buf_char(' ');
-	}
-	buf_text(txt_enemy[run.combat_type]);
-	buf_char(TXT_NEWLINE);
-	buf_char(TXT_NEWLINE);
-	buf_text(txt_combat_stub);
-	show_message_box(txt_combat_title, COL_RED, COL_LT_RED);
-
-	combat_create(&run.player, run.combat_type, run.combat_elite);
-	run_end_combat(true);
+	bool won = fight_play();
+	run_end_combat(won);
+	scr_clear();
 }
 
 static void handle_journal(void)
@@ -363,24 +213,6 @@ static void handle_death(void)
 // Spiel
 // ---------------------------------------------------------------------------
 
-// Cheat-Code IDDQD: die letzten fünf Tasten
-static const u8 cheat[5] = {'I', 'D', 'D', 'Q', 'D'};
-static u8 cheat_pos;
-
-static bool cheat_typed(u8 key)
-{
-	if (key == cheat[cheat_pos])
-		cheat_pos++;
-	else
-		cheat_pos = key == cheat[0] ? 1 : 0;
-	if (cheat_pos == 5)
-	{
-		cheat_pos = 0;
-		return true;
-	}
-	return false;
-}
-
 static void title_screen(u8 incarnation)
 {
 	scr_clear();
@@ -401,7 +233,7 @@ static u16 play_run(u8 incarnation, u8 kill_bonus)
 	run_create(incarnation, kill_bonus);
 	run_start();
 	scr_clear();
-	cheat_pos = 0;
+	cheat_reset();
 
 	for (;;)
 	{
@@ -444,7 +276,7 @@ static u16 play_run(u8 incarnation, u8 kill_bonus)
 		{
 			vic_waitFrame();
 			in = input_poll();
-			if (in == IN_OTHER && cheat_typed(last_key))
+			if (in == IN_OTHER && cheat_typed(input_key))
 			{
 				run_toggle_god_mode();
 				play_events();
@@ -474,6 +306,9 @@ int main(void)
 		u32 life = incarnation;
 		seed ^= life << 24;
 #ifdef DEMO
+#ifndef DEMO_SEED
+#define DEMO_SEED 1
+#endif
 		seed = DEMO_SEED;
 #endif
 		rng_seed(seed);

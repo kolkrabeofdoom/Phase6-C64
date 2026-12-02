@@ -1,7 +1,7 @@
 // Erzeugt src/ui/texts.c und src/ui/texts.h: alle Texte als C64-Bildschirmcodes
 // (Zeichensatz Klein-/Großschrift mit eigenen Umlauten, siehe src/ui/screen.c).
 // Aufruf: node tools/gen-texts.mjs      Wortlaut wie im Browserspiel.
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 
 const single = {
   // Name: Text
@@ -39,12 +39,120 @@ const single = {
   DEATH_TEXT: 'Deine Kräfte haben dich verlassen. Der Nexus fordert seinen Tribut. Dein Lauf endet hier.',
   DEATH_BONUS_A: 'Bonus für den nächsten Versuch: +',
   DEATH_BONUS_B: 'maximale Lebenspunkte.',
-  COMBAT_TITLE: 'KAMPF',
-  COMBAT_STUB: 'Der Kampfbildschirm folgt im nächsten Schritt. Bis dahin gilt der Kampf als gewonnen.',
   ELITE: 'Elite',
+  // Kampfbildschirm
+  FIGHT_TITLE: 'KAMPFMODUS',
+  FIGHT_MONSTERS_LEFT: 'Monster übrig:',
+  FIGHT_YOUR_TURN: 'DEIN ZUG',
+  FIGHT_ENEMY_TURN: 'GEGNER AM ZUG',
+  FIGHT_REACT: 'REAGIEREN!',
+  PLAYER_NAME: 'Agent Falk',
+  STAT_HP: 'Leben',
+  STAT_STRESS: 'Stress',
+  STAT_ARMOR: 'Schutz',
+  STAT_DODGE: 'Ausw.',
+  STAT_ACTIONS: 'Aktionen',
+  STAT_SKILL: 'Skill',
+  STATE_BLEED: 'Blut',
+  STATE_SHOCK: 'Schock',
+  STATE_CORRODE: 'Korr',
+  STATE_BRACED: 'Verschanzt',
+  STATE_DISARMED: 'Entwaffnet',
+  STATE_STUNNED: 'Betäubt',
+  STATE_CHANNEL: 'Ritual!',
+  DICE: 'Würfel:',
+  ACT_END: 'Runde beenden',
+  ACT_END_KEY: 'LEER',
+  ACT_DODGE: 'Ausweichen',
+  ACT_DODGE_TARGET: '(Probe',
+  ACT_TAKE: 'Treffer einstecken',
+  ACT_NO_DODGE: '(verschanzt)',
+  CHECK_OK: 'Erfolgreich',
+  CHECK_FAIL: 'Gescheitert',
 };
 
+// Kampfmeldungen mit Platzhaltern: {e} Gegner, {a}/{b} Zahlen, {i} Gegenstand, {w} Waffe,
+// {s} Zustand, {g} Eigenart, {r} Erfolgreich/Gescheitert, {x} Auftritt des Gegners.
+// Reihenfolge und Namen müssen zu tests/reference/messages.json passen (wird geprüft).
+const messages = {
+  ENEMY_DEFEATED: '{e} wurde besiegt!',
+  LOOT_ITEM: 'Das Elite-Monster hinterlässt: {i}!',
+  LOOT_WEAPON: 'Neue Waffe gefunden: {w}! (SP: {a}, Wunden: {b})',
+  MISSION_FAILED: 'Mission gescheitert.',
+  ENEMY_APPEARS: '{e} erscheint!',
+  ENEMY_INTRO: '{x}',
+  ABYSS: 'Du blickst in den Abgrund...',
+  CHECK: 'Probe gegen {a}+: {r} (Max: {b})',
+  STRESS_GAINED: 'Du erleidest {a} Stress.',
+  HORROR: 'VON GRAUEN ERFASST! Dein Verstand bricht.',
+  NEW_EIGENART: 'Neue Eigenart: {g}.',
+  ENEMY_DODGES: '{e} löst sich auf und der Angriff geht ins Leere!',
+  DICE_RESULT: 'Würfel: {a} normal, {b} kritisch.',
+  CORRODE_SPLASH: 'Ätzender Schleim spritzt auf deine Rüstung!',
+  HIT_ENEMY: 'Treffer! {e} erleidet {a} Schaden.',
+  ATTACK_BLOCKED: 'Der Angriff wird abgewehrt!',
+  START_ATTACK: 'Du startest einen Angriff.',
+  START_AIMED_ATTACK: 'Du startest einen gezielten Angriff.',
+  START_MIGHTY: 'Du holst zu einem gewaltigen Schlag aus!',
+  TRY_DISARM: 'Du versuchst zu entwaffnen.',
+  DISARM_OK: 'Erfolg! {e} ist entwaffnet.',
+  DISARM_FAIL: 'Entwaffnen gescheitert!',
+  AIM: 'Du zielst... (+{a} Würfel).',
+  BRACE: 'Du verschanzt dich! Dein Schutz ist bis zur nächsten Runde verdoppelt.',
+  USE_ITEM: 'Du benutzt {i}.',
+  ADRENALINE: 'Ein Schuss Adrenalin! Du erhältst temporäre Lebenspunkte.',
+  RITUAL_INTERRUPTED: 'Das Ritual von {e} wird unterbrochen!',
+  STUN_FLASH: 'Ein greller Blitz! {e} ist für eine Runde betäubt.',
+  END_TURN: 'Du beendest deine Runde.',
+  DANGER_REACT: 'Gefahr! {a} Treffer! Reagieren?',
+  ENEMY_ACTION: '{e} Aktion {a}/{b}',
+  ENEMY_DISARMED_WEAK: '{e} ist entwaffnet und greift schwach an!',
+  ENEMY_ATTACKS: '{e} greift an! ({a} normal, {b} kritisch)',
+  ATTACK_MISSES: 'Der Angriff verfehlt!',
+  ENEMY_IS_STUNNED: '{e} ist betäubt!',
+  CHANNEL_RELEASE: '{e} entfesselt die kanalisierte Energie!',
+  ENEMY_ATTACKS_MIGHTY: '{e} greift mächtig an! ({a} normal, {b} kritisch)',
+  RITUAL_BEGINS: '{e} beginnt ein finsteres Ritual...',
+  ARMOR_PIERCED: 'Der Angriff des {e} durchdringt deine Rüstung!',
+  BRACED_ABSORBS: 'Deine verschanzte Position absorbiert einen Teil des Angriffs!',
+  ARMOR_BLOCKS: 'Deine Rüstung blockt den Angriff!',
+  IDDQD_HIT: 'IDDQD - der Treffer ({a} Schaden) prallt wirkungslos an dir ab.',
+  INFECT_TOUCH: 'Die Berührung von {e} schwächt dich!',
+  STATUS_NOW: 'Du bist nun {s}!',
+  DAMAGE_TAKEN: 'Du erleidest {a} Schaden.',
+  LIFESTEAL: '{e} heilt sich um {a} Leben!',
+  TRY_DODGE: 'Du versuchst auszuweichen...',
+  DODGE_OK: 'Erfolgreich ausgewichen!',
+  COUNTER: 'Du nutzt die Gelegenheit für einen Gegenangriff!',
+  COUNTER_HIT: 'Dein Gegenangriff trifft! {e} erleidet {a} Schaden.',
+  COUNTER_BLOCKED: 'Dein Gegenangriff wird abgewehrt.',
+  DODGE_FAIL: 'Ausweichen fehlgeschlagen!',
+  IDDQD_BLEED: 'IDDQD - die Blutung kann dir nichts anhaben.',
+  BLEED_LOSS: 'Du verlierst {a} Leben durch Blutung.',
+  ARMOR_CORRODED: 'Deine Rüstung ist korrodiert!',
+  YOUR_TURN: 'Du bist am Zug.',
+};
+{
+  const ref = JSON.parse(readFileSync(new URL('../tests/reference/messages.json', import.meta.url), 'utf8')).map((m) => m.name);
+  const mine = Object.keys(messages);
+  if (ref.length !== mine.length || ref.some((n, i) => n !== mine[i])) throw new Error('Kampfmeldungen passen nicht zu tests/reference/messages.json');
+}
+
 const lists = {
+  MESSAGE: Object.values(messages),
+  ENEMY_INTRO: [
+    'Ein aufgeblähter Leichnam torkelt auf dich zu, eine ansteckende Aura umgibt ihn.',
+    'Der Geruch von Weihrauch und Wahnsinn hängt in der Luft...',
+    'Eine kalte Präsenz manifestiert sich vor dir.',
+    'Eine blubbernde, amorphe Masse quillt aus einem Riss.',
+    'Etwas huscht knapp außerhalb deines Sichtfeldes. Eine kauernde Gestalt löst sich aus den Schatten!',
+    'Eine bleiche Gestalt mit hungrigen Augen stürzt sich auf dich, ihre Zähne entblößt!',
+  ],
+  ENEMY_WEAPON: ['Faulige Klauen', 'Ritualdolch', 'Eiskalte Berührung', 'Säure-Pseudopoden', 'Dimensions-Klinge', 'Vampirbiss'],
+  // Index wie STATUS_* in src/core/combat.h
+  STATUS: ['', 'BLUTEND', 'GESCHOCKT', 'KORRODIERT'],
+  // Index wie ACT_* in src/core/engine.h
+  ACTION: ['Angriff', 'Gewaltig', 'Entwaffnen', 'Zielen', 'Verschanzen', 'Item'],
   ENEMY: ['Verseuchter Leichnam', 'Kultisten-Zelot', 'Gespenst', 'Ätzende Ausgeburt', 'Phasen-Kriecher', 'Vampir-Adel'],
   WEAPON: ['Kampfmesser', 'Machete', 'Feuerwehraxt', 'Streitkolben', 'Brechstange'],
   ITEM: ['Adrenalinspritze', 'Blendgranate'],
@@ -81,9 +189,17 @@ const lists = {
 
 // --- Zeichen → Bildschirmcode ------------------------------------------------------------
 const SPECIAL = { 'ä': 27, 'ö': 28, 'ü': 29, 'ß': 30, 'Ä': 31, 'Ö': 91, 'Ü': 92, '@': 0, '\n': 0xfe };
+const PLACEHOLDER = { e: 0xf0, a: 0xf1, b: 0xf2, i: 0xf3, w: 0xf4, s: 0xf5, g: 0xf6, r: 0xf7, x: 0xf8 };
 const encode = (text) => {
   const out = [];
-  for (const ch of text) {
+  const chars = [...text];
+  for (let k = 0; k < chars.length; k++) {
+    const ch = chars[k];
+    if (ch === '{' && chars[k + 2] === '}' && chars[k + 1] in PLACEHOLDER) {
+      out.push(PLACEHOLDER[chars[k + 1]]);
+      k += 2;
+      continue;
+    }
     const c = ch.charCodeAt(0);
     if (ch in SPECIAL) out.push(SPECIAL[ch]);
     else if (ch >= 'a' && ch <= 'z') out.push(c - 96);
@@ -105,6 +221,16 @@ let h = `// ERZEUGT von tools/gen-texts.mjs – nicht von Hand ändern.
 
 #define TXT_END 0xff
 #define TXT_NEWLINE 0xfe
+// Platzhalter in Kampfmeldungen (txt_message)
+#define TXT_ENEMY 0xf0
+#define TXT_ARG_A 0xf1
+#define TXT_ARG_B 0xf2
+#define TXT_ITEM 0xf3
+#define TXT_WEAPON 0xf4
+#define TXT_STATUS 0xf5
+#define TXT_EIGENART 0xf6
+#define TXT_RESULT 0xf7
+#define TXT_INTRO 0xf8
 
 `;
 let c = `// ERZEUGT von tools/gen-texts.mjs – nicht von Hand ändern.

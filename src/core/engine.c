@@ -116,7 +116,7 @@ static void win_combat(void)
 	{
 		sound(SND_LOOT);
 		P.consumable = item;
-		log_msg(MSG_LOOT_ITEM, LOG_LOOT);
+		log_n(MSG_LOOT_ITEM, LOG_LOOT, item, 0);
 	}
 	if (weapon != WEAPON_NONE)
 	{
@@ -352,7 +352,7 @@ void combat_player_action(u8 action)
 	{
 		u8 item = P.consumable;
 		P.aktionen -= 1;
-		log_msg(MSG_USE_ITEM, LOG_PLAYER);
+		log_n(MSG_USE_ITEM, LOG_PLAYER, item, 0);
 		if (item == ITEM_ADRENALINE)
 		{
 			sound(SND_USE_ADRENALINE);

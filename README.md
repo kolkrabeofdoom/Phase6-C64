@@ -12,13 +12,14 @@ sondern nachweislich gleich (siehe [Regelwerk-Schutz](#regelwerk-schutz)).
 |---|---|---|
 | 1 | Regelkern: Zufall, Würfel, Kampfwerte, Ebenenaufbau, Sicht, Monsterbewegung, Kampfablauf, Erkundungsablauf | ✅ fertig und geprüft |
 | 2 | Karte: Zeichensatz mit Umlauten, Nebel, Bewegung, Fallen, Tagebuch, Ebenenwechsel, Tod und Neustart | ✅ spielbar (im Emulator geprüft) |
-| 3 | Kampfbildschirm | offen |
+| 3 | Kampfbildschirm: Karten, Würfel, Aktionen, Reaktion, Protokoll | ✅ spielbar (im Emulator geprüft) |
 | 4 | Tagebuch, Erfolge, Inkarnationen, Spielstand auf Diskette | offen |
 | 5 | Musik und Effekte auf dem SID | offen |
 | 6 | Probespiel auf echter Hardware | offen |
 
-`build/phase6.prg` ist als Erkundung spielbar. **Der Kampfbildschirm fehlt noch:** Trifft man ein Monster, gilt
-der Kampf vorläufig als gewonnen (ohne Stress, Schaden und Beute).
+Das Spiel ist von Anfang bis Tod spielbar: Erkundung und Kampf. Es fehlen noch der Spielstand auf Diskette
+(Inkarnationen und Erfolge überleben das Ausschalten bisher nicht), Archiv und Erfolgsliste, der Ton sowie die
+Trefferchancen an den Kampfaktionen.
 
 ### Starten
 
@@ -29,6 +30,9 @@ Das fertige Abbild hängt an jedem CI-Lauf unter „Artifacts“.
 
 - **Bewegen:** Joystick in Port 2, Cursortasten oder `H` `J` `K` `L`
 - **Bestätigen:** Feuerknopf, `RETURN` oder Leertaste
+- **Kampf:** `1` Angriff, `2` Verschanzen, `3` Entwaffnen, `4` Zielen, `5` Gewaltig, `6` Item, Leertaste beendet
+  die Runde; bei einem Angriff `A` ausweichen oder `T` Treffer einstecken. Mit dem Joystick: Aktion wählen, Feuer.
+  Pausen zwischen den Zügen lassen sich mit einer Taste abkürzen.
 - **IDDQD** eintippen: Unverwundbarkeit an/aus
 
 ## Bauen
@@ -99,7 +103,7 @@ im Makefile). Wer Compiler oder Schalter ändert, lässt zuerst `make test` lauf
 
 - **Vorführmodus für Bildschirmtests:** `oscar64 -n -O1 -dDEMO -dDEMO_STOP=3 -dDEMO_SEED=3 src/main.c` baut ein
   Programm, in dem der Bot aus den Prüfläufen spielt und beim ersten Fenster der angegebenen Art stehen bleibt
-  (1 Falle, 2 Kampf, 3 Tagebuch, 4 Sieg, 5 Ebene geschafft, 6 Tod, 7 Labyrinth-Ereignis). In VICE mit
+  (1 Falle, 3 Tagebuch, 4 Sieg, 5 Ebene geschafft, 6 Tod, 7 Labyrinth-Ereignis); `-dDEMO_FIGHT_STEP=n` hält im Kampf vor der n-ten Eingabe an. In VICE mit
   `-limitcycles` und `-exitscreenshot` entsteht daraus ohne Zutun ein Bildschirmfoto.
 - **Emulator:** VICE. Die Original-ROMs liegen VICE-Paketen oft nicht bei; für automatische
   Tests reichen die freien [Open ROMs](https://github.com/MEGA65/open-roms).

@@ -47,7 +47,7 @@ extern u16 combat_delay;  // Pause vor dem Folgeschritt in Millisekunden
 
 // --- Ereignisse --------------------------------------------------------------------------
 enum {
-	EV_LOG,          // a = MSG_*, b/c = Zahlen, d = LOG_*
+	EV_LOG,          // a = MSG_*, b/c = Zahlen (bei MSG_USE_ITEM/MSG_LOOT_ITEM: b = ITEM_*), d = LOG_*
 	EV_SOUND,        // a = SND_*
 	EV_DICE,         // a = Anfang in dice_rolls, b = Anzahl
 	EV_ANIM,         // a = WHO_*, b = ANIM_*

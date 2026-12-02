@@ -7,6 +7,16 @@
 
 #define TXT_END 0xff
 #define TXT_NEWLINE 0xfe
+// Platzhalter in Kampfmeldungen (txt_message)
+#define TXT_ENEMY 0xf0
+#define TXT_ARG_A 0xf1
+#define TXT_ARG_B 0xf2
+#define TXT_ITEM 0xf3
+#define TXT_WEAPON 0xf4
+#define TXT_STATUS 0xf5
+#define TXT_EIGENART 0xf6
+#define TXT_RESULT 0xf7
+#define TXT_INTRO 0xf8
 
 extern const u8 txt_title[];
 extern const u8 txt_subtitle[];
@@ -42,9 +52,40 @@ extern const u8 txt_death_title[];
 extern const u8 txt_death_text[];
 extern const u8 txt_death_bonus_a[];
 extern const u8 txt_death_bonus_b[];
-extern const u8 txt_combat_title[];
-extern const u8 txt_combat_stub[];
 extern const u8 txt_elite[];
+extern const u8 txt_fight_title[];
+extern const u8 txt_fight_monsters_left[];
+extern const u8 txt_fight_your_turn[];
+extern const u8 txt_fight_enemy_turn[];
+extern const u8 txt_fight_react[];
+extern const u8 txt_player_name[];
+extern const u8 txt_stat_hp[];
+extern const u8 txt_stat_stress[];
+extern const u8 txt_stat_armor[];
+extern const u8 txt_stat_dodge[];
+extern const u8 txt_stat_actions[];
+extern const u8 txt_stat_skill[];
+extern const u8 txt_state_bleed[];
+extern const u8 txt_state_shock[];
+extern const u8 txt_state_corrode[];
+extern const u8 txt_state_braced[];
+extern const u8 txt_state_disarmed[];
+extern const u8 txt_state_stunned[];
+extern const u8 txt_state_channel[];
+extern const u8 txt_dice[];
+extern const u8 txt_act_end[];
+extern const u8 txt_act_end_key[];
+extern const u8 txt_act_dodge[];
+extern const u8 txt_act_dodge_target[];
+extern const u8 txt_act_take[];
+extern const u8 txt_act_no_dodge[];
+extern const u8 txt_check_ok[];
+extern const u8 txt_check_fail[];
+extern const u8 * const txt_message[56];
+extern const u8 * const txt_enemy_intro[6];
+extern const u8 * const txt_enemy_weapon[6];
+extern const u8 * const txt_status[4];
+extern const u8 * const txt_action[6];
 extern const u8 * const txt_enemy[6];
 extern const u8 * const txt_weapon[5];
 extern const u8 * const txt_item[2];
