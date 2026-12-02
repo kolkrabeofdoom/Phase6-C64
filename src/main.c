@@ -14,6 +14,7 @@
 #include "ui/fight.h"
 #include "ui/storage.h"
 #include "ui/pages.h"
+#include "ui/sound.h"
 
 // Speicher: BASIC wird ausgeblendet, das Programm darf bis $C000 reichen (dahinter liegen
 // Zeichensatz und Bildschirm). Dynamischen Speicher braucht das Spiel nicht.
@@ -73,6 +74,9 @@ static void play_events(void)
 		const Event * e = &events[i];
 		switch (e->type)
 		{
+		case EV_SOUND:
+			snd_play(e->a);
+			break;
 		case EV_AMBIENT_TEXT:
 			message_show(txt_ambient[e->a], COL_LT_BLUE);
 			break;
@@ -219,6 +223,7 @@ static void handle_level_complete(void)
 	buf_text(txt_level_done_text);
 	show_message_box(title, COL_CYAN, COL_CYAN);
 	run_dismiss(); // erzeugt die nächste Ebene
+	snd_set_level(run.level);
 	message_clear();
 }
 
@@ -265,6 +270,8 @@ static void play_run(u8 incarnation, u8 kill_bonus)
 	run_create(incarnation, kill_bonus);
 	run_start();
 	scr_clear();
+	snd_set_level(run.level);
+	snd_music(true);
 	cheat_reset();
 
 	for (;;)
@@ -297,6 +304,7 @@ static void play_run(u8 incarnation, u8 kill_bonus)
 			handle_level_complete();
 			continue;
 		case BLOCK_DEATH:
+			snd_music(false);
 			handle_death();
 			return;
 		}
@@ -313,6 +321,11 @@ static void play_run(u8 incarnation, u8 kill_bonus)
 				play_events();
 				map_draw();
 				hud_draw();
+			}
+			else if (in == IN_OTHER && input_key == 136) // F7: Ton an/aus
+			{
+				if (snd_toggle())
+					snd_music(true);
 			}
 			else if (in == IN_OTHER && page_for_key(input_key))
 			{
@@ -331,6 +344,7 @@ int main(void)
 {
 	mmap_set(MMAP_NO_BASIC);
 	scr_init();
+	snd_init();
 	save_load();
 
 	for (;;)

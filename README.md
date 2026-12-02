@@ -14,10 +14,10 @@ sondern nachweislich gleich (siehe [Regelwerk-Schutz](#regelwerk-schutz)).
 | 2 | Karte: Zeichensatz mit Umlauten, Nebel, Bewegung, Fallen, Tagebuch, Ebenenwechsel, Tod und Neustart | ✅ spielbar (im Emulator geprüft) |
 | 3 | Kampfbildschirm: Karten, Würfel, Aktionen, Reaktion, Protokoll | ✅ spielbar (im Emulator geprüft) |
 | 4 | Spielstand auf Diskette (Inkarnationen, LP-Bonus, Erfolge), Seiten für Hilfe, Charakterwerte und Erfolge | ✅ Seiten im Emulator geprüft · ⚠️ Speichern auf Diskette ungetestet |
-| 5 | Musik und Effekte auf dem SID | offen |
+| 5 | Musik und Effekte auf dem SID | ✅ eingebaut, im Emulator gemessen · ⚠️ nach Gehör noch nicht abgestimmt |
 | 6 | Probespiel auf echter Hardware | offen |
 
-Das Spiel ist von Anfang bis Tod spielbar. Es fehlen noch der Ton und die Trefferchancen an den Kampfaktionen.
+Das Spiel ist von Anfang bis Tod spielbar, mit Ton. Es fehlen noch die Trefferchancen an den Kampfaktionen.
 Nicht übernommen sind das Kampfprotokoll-Archiv und die Liste der besiegten Monster einer Ebene.
 
 **Spielstand:** Die Datei `P6SAVE` auf der Diskette hält Inkarnationen, LP-Bonus, Erfolge und besiegte
@@ -40,6 +40,7 @@ Das fertige Abbild hängt an jedem CI-Lauf unter „Artifacts“.
   Pausen zwischen den Zügen lassen sich mit einer Taste abkürzen.
 - **IDDQD** eintippen: Unverwundbarkeit an/aus
 - **Seiten (auf der Karte):** `F1` Spielanleitung, `F3` Charakterwerte, `F5` Erfolge
+- **Ton an/aus:** `F7` (auf der Karte)
 
 ## Bauen
 
@@ -91,6 +92,22 @@ dass der C64 an jeder Stelle dieselbe Meldung mit denselben Zahlen ausgibt.
 Das Browserspiel kennt keine Obergrenze für die Ebene. Auf dem C64 sind die Listen fest dimensioniert und
 reichen bis **Ebene 100** (125 Monster, 101 Fallen). Zähler (Schritte, Kills) laufen bis 65 535, Inkarnationen bis 255,
 der LP-Bonus aus dem letzten Leben ist auf 200 begrenzt.
+
+## Ton
+
+Musik und Effekte stammen aus dem Browserspiel (`src/systems/Synth.ts` dort): dieselben 64 Schritte Melodie,
+Bass und Schlagzeug, dieselben Tonfolgen und Dauern der 15 Effekte. `tools/gen-sound.mjs` rechnet sie in
+SID-Registerwerte um (`src/ui/sound_data.h`), der Abspieler in `src/ui/sound.c` hängt am 60-Hz-Interrupt.
+
+- **Stimmen:** 1 Bass (Sägezahn), 2 Melodie (Rechteck), 3 Schlagzeug (Rauschen). Effekte leihen sich Stimme 2
+  (Ton) und 3 (Rauschen); der Bass läuft weiter. Mehrere Effekte kurz hintereinander werden nacheinander gespielt.
+- **Tempo:** wie im Original mit jeder Ebene schneller (Notenlänge 125 ms − 5 ms je Ebene, hier mindestens 33 ms).
+- **Unterschiede zum Browser:** Der SID kennt keine frei einstellbare Lautstärke je Stimme und keine Filter wie
+  der Browser. Lautstärken sind über Haltepegel bzw. Anschlagzeit angenähert, gefiltertes Rauschen über die
+  Tonhöhe des Rauschens. Die Musik läuft während der Fenster weiter (im Browser pausiert sie dort).
+- **Geprüft** ist per Aufnahme im Emulator, dass Bass und Melodie die Noten der Vorlage spielen und alle 15
+  Effekte mit passender Dauer und Tonhöhe erklingen (`tests/sound_check.c`). **Nicht geprüft** ist der Klang –
+  die Werte zum Abstimmen stehen oben in `sound.c` und in `gen-sound.mjs`. Frequenzen gelten für PAL.
 
 ## Compiler
 

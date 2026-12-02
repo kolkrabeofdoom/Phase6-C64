@@ -70,7 +70,7 @@ const single = {
   CHECK_OK: 'Erfolgreich',
   CHECK_FAIL: 'Gescheitert',
   // Seiten: Hilfe, Charakterwerte, Erfolge
-  KEYS_HINT: 'F1 Hilfe  F3 Werte  F5 Erfolge',
+  KEYS_HINT: 'F1 Hilfe F3 Werte F5 Erfolge F7 Ton',
   CLOSE: '> Schließen <',
   HELP_TITLE: 'SPIELANLEITUNG',
   HELP_TEXT:

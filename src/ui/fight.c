@@ -3,6 +3,7 @@
 #include "texts.h"
 #include "input.h"
 #include "storage.h"
+#include "sound.h"
 #include "../core/run.h"
 #include <c64/vic.h>
 #include <string.h>
@@ -290,6 +291,9 @@ static void play_events(void)
 		case EV_LOG:
 			format_message(e);
 			log_write(log_colors[e->d]);
+			break;
+		case EV_SOUND:
+			snd_play(e->a);
 			break;
 		case EV_DICE:
 			draw_dice(e->a, e->b);
