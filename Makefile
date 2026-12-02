@@ -10,10 +10,13 @@
 OSCAR64 ?= oscar64
 CC ?= cc
 X64 ?= x64sc
+# Prüfläufe und Spiel werden mit denselben Schaltern übersetzt – nur so sagt der Vergleich etwas
+# über den Code aus, der wirklich läuft. Warum -O1: siehe README, Abschnitt „Compiler“.
+OFLAGS ?= -n -O1
 SHELL := /bin/bash
 
-CORE := src/core/rng.c src/core/dice.c src/core/combat.c src/core/level.c src/core/engine.c src/core/run.c
-SOURCES := $(wildcard src/*.c src/*.h src/core/*.c src/core/*.h)
+CORE := src/core/rng.c src/core/dice.c src/core/combat.c src/core/level.c src/core/engine.c src/core/run.c src/core/bot.c
+SOURCES := $(wildcard src/*.c src/*.h src/core/*.c src/core/*.h src/ui/*.c src/ui/*.h)
 
 # Prüfläufe: Name, Vergleichsdatei, Beschreibung
 TRACES := rules combats runs
@@ -32,7 +35,7 @@ build:
 	mkdir -p build
 
 build/phase6.prg: $(SOURCES) | build
-	$(OSCAR64) -n -O2 -o=$@ src/main.c
+	$(OSCAR64) $(OFLAGS) -o=$@ src/main.c
 
 test: test-host test-6502
 
@@ -51,7 +54,7 @@ test-6502: | build
 	@$(call run6502,combats) | cmp - <(gzip -dc $(REF_combats)) && echo "6502: $(WHAT_combats) – zeichengleich mit dem Browserspiel"
 	@$(call run6502,runs) | cmp - <(gzip -dc $(REF_runs)) && echo "6502: $(WHAT_runs) – zeichengleich mit dem Browserspiel"
 
-run6502 = $(OSCAR64) -e -n -O2 -o=build/trace_$(1).prg tests/trace_$(1).c | grep -v -e "^Running emulation" -e "^Emulation result"
+run6502 = $(OSCAR64) -e $(OFLAGS) -o=build/trace_$(1).prg tests/trace_$(1).c | grep -v -e "^Running emulation" -e "^Emulation result"
 
 tables:
 	node tools/gen-tables.mjs

@@ -11,14 +11,20 @@ sondern nachweislich gleich (siehe [Regelwerk-Schutz](#regelwerk-schutz)).
 | Schritt | Inhalt | Stand |
 |---|---|---|
 | 1 | Regelkern: Zufall, Würfel, Kampfwerte, Ebenenaufbau, Sicht, Monsterbewegung, Kampfablauf, Erkundungsablauf | ✅ fertig und geprüft |
-| 2 | Karte: Zeichensatz mit Umlauten, Nebel, Bewegung | offen |
+| 2 | Karte: Zeichensatz mit Umlauten, Nebel, Bewegung, Fallen, Tagebuch, Ebenenwechsel, Tod und Neustart | ✅ spielbar (im Emulator geprüft) |
 | 3 | Kampfbildschirm | offen |
 | 4 | Tagebuch, Erfolge, Inkarnationen, Spielstand auf Diskette | offen |
 | 5 | Musik und Effekte auf dem SID | offen |
 | 6 | Probespiel auf echter Hardware | offen |
 
-`build/phase6.prg` zeigt zurzeit fertig aufgebaute Ebenen zum Durchblättern (Labyrinth, Monster `M`,
-Tagebuchseiten `?`, Ausgang `X`). Spielen kann man noch nicht.
+`build/phase6.prg` ist als Erkundung spielbar. **Der Kampfbildschirm fehlt noch:** Trifft man ein Monster, gilt
+der Kampf vorläufig als gewonnen (ohne Stress, Schaden und Beute).
+
+### Steuerung
+
+- **Bewegen:** Joystick in Port 2, Cursortasten oder `H` `J` `K` `L`
+- **Bestätigen:** Feuerknopf, `RETURN` oder Leertaste
+- **IDDQD** eintippen: Unverwundbarkeit an/aus
 
 ## Bauen
 
@@ -30,7 +36,7 @@ make test            # Regelkern prüfen
 make run             # in VICE starten
 ```
 
-Liegt `oscar64` nicht im Pfad: `make OSCAR64=/pfad/zu/oscar64/bin/oscar64`.
+Liegt `oscar64` nicht im Pfad: `make OSCAR64=/pfad/zu/oscar64/bin/oscar64`. Die Texte (`src/ui/texts.c`) erzeugt `node tools/gen-texts.mjs`.
 
 ## Regelwerk-Schutz
 
@@ -70,8 +76,25 @@ dass der C64 an jeder Stelle dieselbe Meldung mit denselben Zahlen ausgibt.
 Das Browserspiel kennt keine Obergrenze für die Ebene. Auf dem C64 sind die Listen fest dimensioniert und
 reichen bis **Ebene 100** (125 Monster, 101 Fallen). Zähler (Schritte, Kills) laufen bis 65 535.
 
+## Compiler
+
+Gebaut wird mit Oscar64 auf einem festen Stand (Commit `22408f2`, siehe `.github/workflows/ci.yml`) und mit
+`-O1`. Beides hat einen Grund – die Prüfläufe haben zwei Compilerfehler aufgedeckt:
+
+- Die letzte Version mit Versionsnummer (v1.32.273) erzeugt ab `-O1` falschen Code für die Kampf-Engine: Bei zwei
+  aufeinanderfolgenden, ähnlichen Aufrufen landet ein Argument des zweiten im ersten. Aufgefallen ist es, weil der
+  6502-Prüflauf der Kämpfe in 88 von 22 891 Zeilen abwich, während das PC-Programm stimmte.
+- Der neuere Stand `22408f2` übersetzt die Engine richtig, stürzt aber bei `-O2` beim Übersetzen des Spiels ab
+  (automatisches Inlining). Mit `-O1` läuft er durch.
+
+Deshalb gilt: **Prüfläufe und Spiel werden mit demselben Compiler und denselben Schaltern übersetzt** (`OFLAGS`
+im Makefile). Wer Compiler oder Schalter ändert, lässt zuerst `make test` laufen.
+
 ## Werkzeuge
 
-- Compiler: Oscar64, in CI auf einen festen Stand gesetzt.
-- Emulator für Bildschirmtests: VICE. Die Original-ROMs liegen VICE-Paketen oft nicht bei; für automatische
+- **Vorführmodus für Bildschirmtests:** `oscar64 -n -O1 -dDEMO -dDEMO_STOP=3 -dDEMO_SEED=3 src/main.c` baut ein
+  Programm, in dem der Bot aus den Prüfläufen spielt und beim ersten Fenster der angegebenen Art stehen bleibt
+  (1 Falle, 2 Kampf, 3 Tagebuch, 4 Sieg, 5 Ebene geschafft, 6 Tod, 7 Labyrinth-Ereignis). In VICE mit
+  `-limitcycles` und `-exitscreenshot` entsteht daraus ohne Zutun ein Bildschirmfoto.
+- **Emulator:** VICE. Die Original-ROMs liegen VICE-Paketen oft nicht bei; für automatische
   Tests reichen die freien [Open ROMs](https://github.com/MEGA65/open-roms).
