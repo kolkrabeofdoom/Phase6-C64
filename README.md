@@ -15,9 +15,11 @@ sondern nachweislich gleich (siehe [Regelwerk-Schutz](#regelwerk-schutz)).
 | 3 | Kampfbildschirm: Karten, Würfel, Aktionen, Reaktion, Protokoll | ✅ spielbar (im Emulator geprüft) |
 | 4 | Spielstand auf Diskette (Inkarnationen, LP-Bonus, Erfolge), Seiten für Hilfe, Charakterwerte und Erfolge | ✅ Seiten im Emulator geprüft · ⚠️ Speichern auf Diskette ungetestet |
 | 5 | Musik und Effekte auf dem SID | ✅ eingebaut, im Emulator gemessen · ⚠️ nach Gehör noch nicht abgestimmt |
-| 6 | Probespiel auf echter Hardware | offen |
+| 6 | Probespiel auf echter Hardware | offen (bisher VICE) |
 
-Das Spiel ist von Anfang bis Tod spielbar, mit Ton. Es fehlen noch die Trefferchancen an den Kampfaktionen.
+Das Spiel ist von Anfang bis Tod spielbar, mit Ton und mit der Vorschau an den Kampfaktionen (mittlerer Schaden,
+Trefferchance, Chance fürs Entwaffnen und Ausweichen – als Tabellen aus den Formeln des Browserspiels, 460 Werte
+gegen dessen Funktionen verglichen).
 Nicht übernommen sind das Kampfprotokoll-Archiv und die Liste der besiegten Monster einer Ebene.
 
 **Spielstand:** Die Datei `P6SAVE` auf der Diskette hält Inkarnationen, LP-Bonus, Erfolge und besiegte

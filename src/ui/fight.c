@@ -4,6 +4,7 @@
 #include "input.h"
 #include "storage.h"
 #include "sound.h"
+#include "preview_data.h"
 #include "../core/run.h"
 #include <c64/vic.h>
 #include <string.h>
@@ -211,10 +212,61 @@ static void draw_dice(u8 start, u8 count)
 	}
 }
 
+// ---------------------------------------------------------------------------
+// Vorschau wie im Browserspiel: mittlerer Schaden und Trefferchance (nur Anzeige, aus Tabellen)
+// ---------------------------------------------------------------------------
+
+static u8 clamp_dice(i8 dice)
+{
+	return dice < 0 ? 0 : dice > PREVIEW_MAX_DICE ? PREVIEW_MAX_DICE : dice;
+}
+
+// Schreibt „85%“, „<1%“ oder „>99%“ rechtsbündig bis Spalte `right`; Rückgabe: linke Spalte.
+static u8 put_percent(u8 right, u8 y, u8 percent, u8 color)
+{
+	u8 value = percent;
+	u8 prefix = 0;
+	if (percent == PERCENT_LESS_THAN_1)
+	{
+		value = 1;
+		prefix = '<';
+	}
+	else if (percent == PERCENT_MORE_THAN_99)
+	{
+		value = 99;
+		prefix = '>';
+	}
+	u8 x = right - (value >= 100 ? 3 : value >= 10 ? 2 : 1) - (prefix ? 1 : 0);
+	u8 left = x;
+	if (prefix)
+		scr_put(x++, y, prefix, color);
+	x = scr_number(x, y, value, color);
+	scr_put(x, y, '%', color);
+	return left;
+}
+
+// „1,7 71%“ rechtsbündig bis Spalte `right`
+static void put_forecast(u8 right, u8 y, i8 dice, u8 color)
+{
+	u8 wunden = get_player_wunden(&P);
+	if (wunden > PREVIEW_MAX_WUNDEN)
+		wunden = PREVIEW_MAX_WUNDEN;
+	u8 prot = E.schutz > PREVIEW_MAX_PROT ? PREVIEW_MAX_PROT : E.schutz;
+	u8 row = ((E.ability == ABILITY_PASSIVE_DODGE ? 1 : 0) * PREVIEW_MAX_WUNDEN + (wunden - 1)) * (PREVIEW_MAX_PROT + 1) + prot;
+	u16 at = (u16)row * ATTACK_ROW + clamp_dice(dice);
+	u8 tenths = preview_damage[at];
+	u8 left = put_percent(right, y, preview_chance[at], color);
+	// davor der mittlere Schaden mit einer Nachkommastelle
+	u8 whole = tenths / 10;
+	u8 x = left - 2 - (whole >= 10 ? 4 : 3);
+	x = scr_number(x + 1, y, whole, color);
+	scr_put(x++, y, ',', color);
+	scr_put(x, y, '0' + tenths % 10, color);
+}
+
 // Menüplätze: zwei Spalten, darunter „Runde beenden“. Tasten 1–6 wie im Browserspiel.
 #define MENU_ITEMS 7
 static const u8 menu_action[MENU_ITEMS] = {ACT_ATTACK, ACT_BRACE, ACT_DISARM, ACT_AIM, ACT_MIGHTY, ACT_ITEM, ACT_END_TURN};
-static const u8 menu_cost[6] = {1, 1, 1, 1, 2, 1};
 static u8 menu_pos;
 
 static void menu_clear(void)
@@ -228,21 +280,45 @@ static void draw_menu(void)
 	for (u8 i = 0; i < 6; i++)
 	{
 		u8 x = (i & 1) ? CARD_W : 0;
+		u8 right = x + CARD_W - 2; // letzte Spalte für den Hinweis
 		u8 y = MENU_TOP + (i >> 1);
 		u8 action = menu_action[i];
 		bool ok = combat_can_perform(action);
 		u8 color = !ok ? COL_DARK_GREY : i == menu_pos ? COL_WHITE : COL_LT_GREY;
+		u8 hint = ok ? COL_CYAN : COL_DARK_GREY;
 		scr_put(x, y, i == menu_pos ? '>' : ' ', COL_WHITE);
 		scr_put(x + 1, y, '1' + i, ok ? COL_YELLOW : COL_DARK_GREY);
 		if (action == ACT_ITEM && P.consumable != ITEM_NONE)
-			x = scr_text(x + 3, y, txt_item[P.consumable], color);
+			scr_text(x + 3, y, txt_item[P.consumable], color);
 		else
-			x = scr_text(x + 3, y, txt_action[action], color);
-		if (action != ACT_ITEM || P.consumable == ITEM_NONE)
+			scr_text(x + 3, y, txt_action[action], color);
+
+		// Hinweis rechts: was die Aktion voraussichtlich bringt
+		switch (action)
 		{
-			scr_put(x + 1, y, '(', COL_DARK_GREY);
-			scr_put(x + 2, y, '0' + menu_cost[i], COL_DARK_GREY);
-			scr_put(x + 3, y, ')', COL_DARK_GREY);
+		case ACT_ATTACK:
+			put_forecast(right, y, get_attack_dice(&P, combat.aim_bonus), hint);
+			break;
+		case ACT_MIGHTY:
+			put_forecast(right, y, get_mighty_attack_dice(&P), hint);
+			break;
+		case ACT_DISARM:
+		{
+			u8 prot = E.schutz > PREVIEW_MAX_PROT ? PREVIEW_MAX_PROT : E.schutz;
+			put_percent(right, y, preview_disarm[prot * ATTACK_ROW + clamp_dice(get_disarm_dice(&P, combat.aim_bonus))], hint);
+			break;
+		}
+		case ACT_BRACE:
+		{
+			// Schutz, den das Verschanzen ergäbe
+			i8 armor = (P.schutz - (P.korrodiert > 0 ? 1 : 0)) * 2;
+			u8 hx = scr_text(right - (armor >= 10 ? 3 : 2), y, txt_hint_armor, hint);
+			scr_number(hx, y, armor < 0 ? 0 : armor, hint);
+			break;
+		}
+		case ACT_AIM:
+			scr_text(right - 3, y, txt_hint_aim, hint);
+			break;
 		}
 	}
 	scr_put(0, MENU_TOP + 3, menu_pos == 6 ? '>' : ' ', COL_WHITE);
@@ -254,25 +330,41 @@ static void draw_reaction(bool dodge_selected)
 {
 	menu_clear();
 	bool can_dodge = !P.is_braced;
+	u8 target = get_dodge_target(combat.pending_normal, combat.pending_critical);
+	u8 dice = get_ausweichen_wert(&P);
 	scr_put(0, MENU_TOP, dodge_selected ? '>' : ' ', COL_WHITE);
 	scr_put(1, MENU_TOP, 1 /* A */ + 64, can_dodge ? COL_YELLOW : COL_DARK_GREY);
 	u8 x = scr_text(3, MENU_TOP, txt_act_dodge, !can_dodge ? COL_DARK_GREY : dodge_selected ? COL_WHITE : COL_LT_GREY);
 	if (can_dodge)
 	{
-		// Zielwert der Probe und Zahl der Würfel
-		x = scr_text(x + 1, MENU_TOP, txt_act_dodge_target, COL_MED_GREY);
-		x = scr_number(x + 1, MENU_TOP, get_dodge_target(combat.pending_normal, combat.pending_critical), COL_WHITE);
-		scr_put(x++, MENU_TOP, '+', COL_MED_GREY);
-		scr_put(x++, MENU_TOP, ',', COL_MED_GREY);
-		x = scr_number(x + 1, MENU_TOP, get_ausweichen_wert(&P), COL_WHITE);
-		scr_put(x + 1, MENU_TOP, 'W' , COL_MED_GREY);
-		scr_put(x + 2, MENU_TOP, ')', COL_MED_GREY);
+		// Würfel gegen Zielwert, rechts die Erfolgschance
+		x = scr_number(x + 2, MENU_TOP, dice, COL_MED_GREY);
+		x = scr_text(x + 1, MENU_TOP, txt_hint_dice_vs, COL_MED_GREY);
+		x = scr_number(x + 1, MENU_TOP, target, COL_MED_GREY);
+		scr_put(x, MENU_TOP, '+', COL_MED_GREY);
+		u8 percent = PERCENT_LESS_THAN_1;
+		if (dice <= PREVIEW_MAX_DODGE_DICE && target <= PREVIEW_MAX_TARGET)
+			percent = preview_dodge[dice * DODGE_ROW + (target - PREVIEW_MIN_TARGET)];
+		put_percent(SCREEN_W - 2, MENU_TOP, percent, COL_CYAN);
 	}
 	else
 		scr_text(x + 1, MENU_TOP, txt_act_no_dodge, COL_DARK_GREY);
+
 	scr_put(0, MENU_TOP + 1, dodge_selected ? ' ' : '>', COL_WHITE);
 	scr_put(1, MENU_TOP + 1, 20 /* T */ + 64, COL_YELLOW);
 	scr_text(3, MENU_TOP + 1, txt_act_take, dodge_selected ? COL_LT_GREY : COL_WHITE);
+	// sicherer Schaden beim Einstecken
+	i8 protection = E.ability == ABILITY_ARMOR_PIERCING ? 0 : get_effective_protection(&P);
+	u8 damage = calculate_damage(combat.pending_normal, combat.pending_critical, combat.pending_wunden, protection);
+	if (damage > 0)
+	{
+		u8 w = scr_text_length(txt_hint_hp) + (damage >= 10 ? 4 : 3);
+		scr_put(SCREEN_W - 1 - w, MENU_TOP + 1, '-', COL_LT_RED);
+		u8 hx = scr_number(SCREEN_W - w, MENU_TOP + 1, damage, COL_LT_RED);
+		scr_text(hx + 1, MENU_TOP + 1, txt_hint_hp, COL_LT_RED);
+	}
+	else
+		scr_text(SCREEN_W - 1 - scr_text_length(txt_hint_armor_holds), MENU_TOP + 1, txt_hint_armor_holds, COL_LT_GREEN);
 }
 
 // ---------------------------------------------------------------------------

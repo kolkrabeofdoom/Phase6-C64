@@ -27,7 +27,7 @@ static void page_end(void)
 void page_help(void)
 {
 	page_begin(txt_help_title, COL_CYAN);
-	scr_wrap(1, 2, SCREEN_W - 2, txt_help_text, COL_LT_GREY);
+	scr_wrap(1, 3, SCREEN_W - 2, txt_help_text, COL_LT_GREY);
 	page_end();
 }
 

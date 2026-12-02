@@ -64,9 +64,13 @@ const single = {
   ACT_END: 'Runde beenden',
   ACT_END_KEY: 'LEER',
   ACT_DODGE: 'Ausweichen',
-  ACT_DODGE_TARGET: '(Probe',
   ACT_TAKE: 'Treffer einstecken',
   ACT_NO_DODGE: '(verschanzt)',
+  HINT_ARMOR: 'S:',
+  HINT_AIM: '+2 W',
+  HINT_DICE_VS: 'W gegen',
+  HINT_HP: 'LP',
+  HINT_ARMOR_HOLDS: 'Rüstung hält',
   CHECK_OK: 'Erfolgreich',
   CHECK_FAIL: 'Gescheitert',
   // Seiten: Hilfe, Charakterwerte, Erfolge
@@ -74,11 +78,12 @@ const single = {
   CLOSE: '> Schließen <',
   HELP_TITLE: 'SPIELANLEITUNG',
   HELP_TEXT:
-    'Besiege alle Monster einer Ebene, dann führt der Ausgang tiefer hinab. Ein Sieg heilt die Hälfte der fehlenden Lebenspunkte.\n\n' +
-    'Würfel: Eine 6 wird nachgewürfelt und addiert. Ab 5 Treffer, ab 11 kritisch (ignoriert Schutz).\n\n' +
-    'Kampf: 3 Aktionen je Runde. Zielen +2 Würfel. Gewaltig +3 Würfel, kostet 2. Verschanzen: doppelter Schutz, kein Ausweichen. Entwaffnen schwächt den nächsten Angriff.\n\n' +
-    'Ausweichen kostet 1 Aktion der nächsten Runde; gelingt es, greifst du zurück an.\n\n' +
-    'Bei 10 Stress erhältst du eine Eigenart.',
+    'Besiege alle Monster einer Ebene, dann führt der Ausgang tiefer hinab. Ein Sieg heilt die Hälfte der fehlenden Lebenspunkte.\n' +
+    'Würfel: Eine 6 wird nachgewürfelt und addiert. Ab 5 Treffer, ab 11 kritisch (ignoriert Schutz).\n' +
+    'Kampf: 3 Aktionen je Runde. Zielen +2 Würfel. Gewaltig +3 Würfel, kostet 2. Verschanzen: doppelter Schutz, kein Ausweichen. Entwaffnen schwächt den nächsten Angriff.\n' +
+    'Ausweichen kostet 1 Aktion der nächsten Runde; gelingt es, greifst du zurück an.\n' +
+    'Bei 10 Stress erhältst du eine Eigenart.\n' +
+    'Im Kampf stehen hinter Angriff und Gewaltig der mittlere Schaden und die Trefferchance.',
   STATS_TITLE: 'CHARAKTERWERTE',
   LBL_NAME: 'Name:',
   LBL_LEVEL: 'Ebene:',
