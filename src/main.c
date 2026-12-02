@@ -55,11 +55,15 @@ static void show_message_box(const u8 * title, u8 border, u8 title_color)
 // Ereignisse der Erkundung abspielen (Töne folgen später)
 // ---------------------------------------------------------------------------
 
+// Ein neuer Erfolg hat in der Meldungszeile Vorrang vor Begleittexten desselben Schritts
+static bool achievement_shown;
+
 static void show_achievement(u8 id)
 {
 	// nur beim ersten Mal melden (und speichern)
 	if (!save_unlock(id))
 		return;
+	achievement_shown = true;
 	buf_reset();
 	buf_text(txt_achievement);
 	buf_char(' ');
@@ -69,6 +73,7 @@ static void show_achievement(u8 id)
 
 static void play_events(void)
 {
+	achievement_shown = false;
 	for (u8 i = 0; i < event_count; i++)
 	{
 		const Event * e = &events[i];
@@ -78,7 +83,8 @@ static void play_events(void)
 			snd_play(e->a);
 			break;
 		case EV_AMBIENT_TEXT:
-			message_show(txt_ambient[e->a], COL_LT_BLUE);
+			if (!achievement_shown)
+				message_show(txt_ambient[e->a], COL_LT_BLUE);
 			break;
 		case EV_ACHIEVEMENT:
 			show_achievement(e->a);
@@ -247,7 +253,12 @@ static void handle_death(void)
 // Spiel
 // ---------------------------------------------------------------------------
 
-static void title_screen(u8 incarnation)
+// Konami-Code auf dem Titelbild: ↑ ↑ ↓ ↓ ← → ← → B A. Mit dem Joystick stehen zwei Feuerknopf-
+// Drücke für B und A. Richtungen starten das Spiel nie – sonst ließe sich der Code nicht eingeben.
+static const u8 konami[8] = {IN_UP, IN_UP, IN_DOWN, IN_DOWN, IN_LEFT, IN_RIGHT, IN_LEFT, IN_RIGHT};
+
+// Rückgabe: true, wenn das Spiel mit dem Konami-Code gestartet wurde.
+static bool title_screen(u8 incarnation)
 {
 	scr_clear();
 	scr_text_centered(8, txt_title, COL_CYAN);
@@ -261,17 +272,52 @@ static void title_screen(u8 incarnation)
 	scr_text_centered(22, txt_keys_hint, COL_DARK_GREY);
 	if (!save_works)
 		scr_text_centered(24, txt_save_failed, COL_ORANGE);
-	wait_any();
+
+#ifdef DEMO
+	return false;
+#else
+	u8 pos = 0; // wie viele Schritte des Codes schon stimmen (8 Richtungen, dann B, dann A)
+	for (;;)
+	{
+		vic_waitFrame();
+		u8 in = input_poll();
+		if (in == IN_NONE)
+			continue;
+		if (in >= IN_UP && in <= IN_RIGHT)
+		{
+			if (pos < 8 && in == konami[pos])
+				pos++;
+			else
+				pos = in == IN_UP ? 1 : 0;
+			continue;
+		}
+		// Feuer oder Taste: Fortsetzung des Codes oder Spielstart
+		bool fire = in == IN_FIRE && input_key == 0; // Joystick-Knopf (nicht RETURN/Leertaste)
+		if (pos == 8 && (fire || input_key == 'B'))
+		{
+			pos = 9;
+			continue;
+		}
+		if (pos == 9 && (fire || input_key == 'A'))
+			return true;
+		return false;
+	}
+#endif
 }
 
-// Ein Lauf bis zum Tod.
-static void play_run(u8 incarnation, u8 kill_bonus)
+// Ein Lauf bis zum Tod. Mit dem Konami-Code beginnt er unverwundbar.
+static void play_run(u8 incarnation, u8 kill_bonus, bool with_konami)
 {
 	run_create(incarnation, kill_bonus);
 	run_start();
 	scr_clear();
 	snd_set_level(run.level);
 	snd_music(true);
+	if (with_konami)
+	{
+		run_activate_konami();
+		play_events();
+	}
 	cheat_reset();
 
 	for (;;)
@@ -349,7 +395,7 @@ int main(void)
 
 	for (;;)
 	{
-		title_screen(save.incarnations);
+		bool with_konami = title_screen(save.incarnations);
 		// Startwert aus dem Zeitpunkt des Tastendrucks: Zeitgeber A der CIA 1 und Rasterzeile
 		u32 seed = cia1.ta;
 		seed = (seed << 8) ^ vic.raster;
@@ -364,7 +410,7 @@ int main(void)
 		rng_seed(seed);
 
 		// Inkarnation und LP-Bonus kommen aus dem Spielstand; der Tod schreibt sie fort
-		play_run(save.incarnations, save.kill_bonus);
+		play_run(save.incarnations, save.kill_bonus, with_konami);
 	}
 	return 0;
 }

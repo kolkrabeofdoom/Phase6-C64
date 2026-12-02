@@ -41,6 +41,8 @@ Das fertige Abbild hängt an jedem CI-Lauf unter „Artifacts“.
   die Runde; bei einem Angriff `A` ausweichen oder `T` Treffer einstecken. Mit dem Joystick: Aktion wählen, Feuer.
   Pausen zwischen den Zügen lassen sich mit einer Taste abkürzen.
 - **IDDQD** eintippen: Unverwundbarkeit an/aus
+- **Konami-Code** auf dem Titelbild: ↑ ↑ ↓ ↓ ← → ← → B A – mit dem Joystick zweimal Feuer statt B und A.
+  Der Lauf beginnt dann unverwundbar.
 - **Seiten (auf der Karte):** `F1` Spielanleitung, `F3` Charakterwerte, `F5` Erfolge
 - **Ton an/aus:** `F7` (auf der Karte)
 
