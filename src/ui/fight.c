@@ -2,6 +2,7 @@
 #include "screen.h"
 #include "texts.h"
 #include "input.h"
+#include "storage.h"
 #include "../core/run.h"
 #include <c64/vic.h>
 #include <string.h>
@@ -307,6 +308,9 @@ static void play_events(void)
 			shake = true;
 			break;
 		case EV_ACHIEVEMENT:
+			// nur beim ersten Mal melden (und speichern)
+			if (!save_unlock(e->a))
+				break;
 			buf_reset();
 			buf_text(txt_achievement);
 			buf_char(' ');

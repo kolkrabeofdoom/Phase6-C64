@@ -13,13 +13,18 @@ sondern nachweislich gleich (siehe [Regelwerk-Schutz](#regelwerk-schutz)).
 | 1 | Regelkern: Zufall, Würfel, Kampfwerte, Ebenenaufbau, Sicht, Monsterbewegung, Kampfablauf, Erkundungsablauf | ✅ fertig und geprüft |
 | 2 | Karte: Zeichensatz mit Umlauten, Nebel, Bewegung, Fallen, Tagebuch, Ebenenwechsel, Tod und Neustart | ✅ spielbar (im Emulator geprüft) |
 | 3 | Kampfbildschirm: Karten, Würfel, Aktionen, Reaktion, Protokoll | ✅ spielbar (im Emulator geprüft) |
-| 4 | Tagebuch, Erfolge, Inkarnationen, Spielstand auf Diskette | offen |
+| 4 | Spielstand auf Diskette (Inkarnationen, LP-Bonus, Erfolge), Seiten für Hilfe, Charakterwerte und Erfolge | ✅ Seiten im Emulator geprüft · ⚠️ Speichern auf Diskette ungetestet |
 | 5 | Musik und Effekte auf dem SID | offen |
 | 6 | Probespiel auf echter Hardware | offen |
 
-Das Spiel ist von Anfang bis Tod spielbar: Erkundung und Kampf. Es fehlen noch der Spielstand auf Diskette
-(Inkarnationen und Erfolge überleben das Ausschalten bisher nicht), Archiv und Erfolgsliste, der Ton sowie die
-Trefferchancen an den Kampfaktionen.
+Das Spiel ist von Anfang bis Tod spielbar. Es fehlen noch der Ton und die Trefferchancen an den Kampfaktionen.
+Nicht übernommen sind das Kampfprotokoll-Archiv und die Liste der besiegten Monster einer Ebene.
+
+**Spielstand:** Die Datei `P6SAVE` auf der Diskette hält Inkarnationen, LP-Bonus, Erfolge und besiegte
+Gegnertypen. Geschrieben wird bei einem neuen Erfolg, einem erstmals besiegten Gegnertyp und beim Tod. Ohne
+Laufwerk oder mit schreibgeschützter Diskette läuft das Spiel ohne Spielstand weiter (Hinweis im Titelbild).
+Das Lesen und Schreiben ließ sich in der Testumgebung nicht ausführen (kein lauffähiges Laufwerk im Emulator
+ohne Original-ROMs) und ist bisher nur auf echter Hardware bzw. in VICE mit Original-ROMs prüfbar.
 
 ### Starten
 
@@ -34,6 +39,7 @@ Das fertige Abbild hängt an jedem CI-Lauf unter „Artifacts“.
   die Runde; bei einem Angriff `A` ausweichen oder `T` Treffer einstecken. Mit dem Joystick: Aktion wählen, Feuer.
   Pausen zwischen den Zügen lassen sich mit einer Taste abkürzen.
 - **IDDQD** eintippen: Unverwundbarkeit an/aus
+- **Seiten (auf der Karte):** `F1` Spielanleitung, `F3` Charakterwerte, `F5` Erfolge
 
 ## Bauen
 
@@ -83,7 +89,8 @@ dass der C64 an jeder Stelle dieselbe Meldung mit denselben Zahlen ausgibt.
 ### Abweichung vom Original
 
 Das Browserspiel kennt keine Obergrenze für die Ebene. Auf dem C64 sind die Listen fest dimensioniert und
-reichen bis **Ebene 100** (125 Monster, 101 Fallen). Zähler (Schritte, Kills) laufen bis 65 535.
+reichen bis **Ebene 100** (125 Monster, 101 Fallen). Zähler (Schritte, Kills) laufen bis 65 535, Inkarnationen bis 255,
+der LP-Bonus aus dem letzten Leben ist auf 200 begrenzt.
 
 ## Compiler
 

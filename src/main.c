@@ -4,6 +4,7 @@
 // Archiv und Erfolgsliste sowie der Ton.
 #include <c64/vic.h>
 #include <c64/cia.h>
+#include <c64/memmap.h>
 #include "core/rng.h"
 #include "core/run.h"
 #include "ui/screen.h"
@@ -11,6 +12,14 @@
 #include "ui/map.h"
 #include "ui/input.h"
 #include "ui/fight.h"
+#include "ui/storage.h"
+#include "ui/pages.h"
+
+// Speicher: BASIC wird ausgeblendet, das Programm darf bis $C000 reichen (dahinter liegen
+// Zeichensatz und Bildschirm). Dynamischen Speicher braucht das Spiel nicht.
+#pragma region(main, 0x0a00, 0xc000, , , {code, data, bss, heap, stack})
+#pragma heapsize(0)
+#pragma stacksize(1024)
 
 
 // ---------------------------------------------------------------------------
@@ -45,20 +54,39 @@ static void show_message_box(const u8 * title, u8 border, u8 title_color)
 // Ereignisse der Erkundung abspielen (Töne folgen später)
 // ---------------------------------------------------------------------------
 
+static void show_achievement(u8 id)
+{
+	// nur beim ersten Mal melden (und speichern)
+	if (!save_unlock(id))
+		return;
+	buf_reset();
+	buf_text(txt_achievement);
+	buf_char(' ');
+	buf_text(txt_achievement_name[id]);
+	message_show(text_buffer, COL_YELLOW);
+}
+
 static void play_events(void)
 {
 	for (u8 i = 0; i < event_count; i++)
 	{
 		const Event * e = &events[i];
-		if (e->type == EV_AMBIENT_TEXT)
-			message_show(txt_ambient[e->a], COL_LT_BLUE);
-		else if (e->type == EV_ACHIEVEMENT)
+		switch (e->type)
 		{
-			buf_reset();
-			buf_text(txt_achievement);
-			buf_char(' ');
-			buf_text(txt_achievement_name[e->a]);
-			message_show(text_buffer, COL_YELLOW);
+		case EV_AMBIENT_TEXT:
+			message_show(txt_ambient[e->a], COL_LT_BLUE);
+			break;
+		case EV_ACHIEVEMENT:
+			show_achievement(e->a);
+			break;
+		case EV_DEFEATED_TYPE:
+			// „Kammerjäger“: jeden Gegnertyp einmal besiegt (über alle Leben hinweg)
+			if (save_defeated(e->a))
+				show_achievement(ACH_EXTERMINATOR);
+			break;
+		case EV_DEATH:
+			save_death(e->a | ((u16)e->b << 8));
+			break;
 		}
 	}
 }
@@ -125,6 +153,7 @@ static void handle_combat(void)
 	bool won = fight_play();
 	run_end_combat(won);
 	scr_clear();
+	play_events();
 }
 
 static void handle_journal(void)
@@ -224,11 +253,14 @@ static void title_screen(u8 incarnation)
 		scr_number(x + 1, 14, incarnation, COL_PURPLE);
 	}
 	scr_text_centered(18, txt_press_key, COL_LT_GREY);
+	scr_text_centered(22, txt_keys_hint, COL_DARK_GREY);
+	if (!save_works)
+		scr_text_centered(24, txt_save_failed, COL_ORANGE);
 	wait_any();
 }
 
-// Ein Lauf bis zum Tod. Rückgabe: Kills (= LP-Bonus fürs nächste Leben).
-static u16 play_run(u8 incarnation, u8 kill_bonus)
+// Ein Lauf bis zum Tod.
+static void play_run(u8 incarnation, u8 kill_bonus)
 {
 	run_create(incarnation, kill_bonus);
 	run_start();
@@ -253,7 +285,6 @@ static u16 play_run(u8 incarnation, u8 kill_bonus)
 			continue;
 		case BLOCK_COMBAT:
 			handle_combat();
-			play_events();
 			continue;
 		case BLOCK_JOURNAL:
 			handle_journal();
@@ -267,7 +298,7 @@ static u16 play_run(u8 incarnation, u8 kill_bonus)
 			continue;
 		case BLOCK_DEATH:
 			handle_death();
-			return run.total_kills;
+			return;
 		}
 
 		// Auf einen Schritt warten
@@ -283,6 +314,11 @@ static u16 play_run(u8 incarnation, u8 kill_bonus)
 				map_draw();
 				hud_draw();
 			}
+			else if (in == IN_OTHER && page_for_key(input_key))
+			{
+				map_draw();
+				hud_draw();
+			}
 		} while (in < IN_UP || in > IN_RIGHT);
 
 		message_clear();
@@ -293,17 +329,17 @@ static u16 play_run(u8 incarnation, u8 kill_bonus)
 
 int main(void)
 {
+	mmap_set(MMAP_NO_BASIC);
 	scr_init();
+	save_load();
 
-	u8 incarnation = 0;
-	u8 kill_bonus = 0;
 	for (;;)
 	{
-		title_screen(incarnation);
+		title_screen(save.incarnations);
 		// Startwert aus dem Zeitpunkt des Tastendrucks: Zeitgeber A der CIA 1 und Rasterzeile
 		u32 seed = cia1.ta;
 		seed = (seed << 8) ^ vic.raster;
-		u32 life = incarnation;
+		u32 life = save.incarnations;
 		seed ^= life << 24;
 #ifdef DEMO
 #ifndef DEMO_SEED
@@ -313,11 +349,8 @@ int main(void)
 #endif
 		rng_seed(seed);
 
-		u16 kills = play_run(incarnation, kill_bonus);
-		// Wie im Browserspiel: Inkarnation +1, LP-Bonus = Kills des letzten Lebens
-		if (incarnation < 255)
-			incarnation++;
-		kill_bonus = kills > 200 ? 200 : (u8)kills;
+		// Inkarnation und LP-Bonus kommen aus dem Spielstand; der Tod schreibt sie fort
+		play_run(save.incarnations, save.kill_bonus);
 	}
 	return 0;
 }

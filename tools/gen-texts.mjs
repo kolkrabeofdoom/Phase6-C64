@@ -69,6 +69,42 @@ const single = {
   ACT_NO_DODGE: '(verschanzt)',
   CHECK_OK: 'Erfolgreich',
   CHECK_FAIL: 'Gescheitert',
+  // Seiten: Hilfe, Charakterwerte, Erfolge
+  KEYS_HINT: 'F1 Hilfe  F3 Werte  F5 Erfolge',
+  CLOSE: '> Schließen <',
+  HELP_TITLE: 'SPIELANLEITUNG',
+  HELP_TEXT:
+    'Besiege alle Monster einer Ebene, dann führt der Ausgang tiefer hinab. Ein Sieg heilt die Hälfte der fehlenden Lebenspunkte.\n\n' +
+    'Würfel: Eine 6 wird nachgewürfelt und addiert. Ab 5 Treffer, ab 11 kritisch (ignoriert Schutz).\n\n' +
+    'Kampf: 3 Aktionen je Runde. Zielen +2 Würfel. Gewaltig +3 Würfel, kostet 2. Verschanzen: doppelter Schutz, kein Ausweichen. Entwaffnen schwächt den nächsten Angriff.\n\n' +
+    'Ausweichen kostet 1 Aktion der nächsten Runde; gelingt es, greifst du zurück an.\n\n' +
+    'Bei 10 Stress erhältst du eine Eigenart.',
+  STATS_TITLE: 'CHARAKTERWERTE',
+  LBL_NAME: 'Name:',
+  LBL_LEVEL: 'Ebene:',
+  LBL_INCARNATION: 'Inkarnation:',
+  LBL_HP: 'Lebenspunkte:',
+  LBL_BOOST: 'Boost',
+  LBL_STRESS: 'Stress:',
+  LBL_ACTIONS: 'Aktionen:',
+  LBL_ARMOR: 'Schutz:',
+  LBL_CORRODED: '(korrodiert)',
+  LBL_SKILL: 'Nahkampf-Skill:',
+  LBL_DODGE: 'Ausweichwert:',
+  LBL_SPEED: 'Schnelligkeit:',
+  LBL_DEX: 'Geschick:',
+  LBL_LOGIC: 'Logik:',
+  LBL_WILL: 'Willenskraft:',
+  LBL_WEAPON: 'Waffe:',
+  LBL_SP: 'SP',
+  LBL_WOUNDS: 'Wunden',
+  LBL_ITEM: 'Item:',
+  LBL_EIGENART: 'Eigenart:',
+  LBL_STABLE: 'Keine Verhaltensauffälligkeiten (noch stabil).',
+  LBL_KILLS: 'Besiegte Monster:',
+  ACH_TITLE: 'ERFOLGE',
+  ACH_HINT: 'Auf/Ab: blättern',
+  SAVE_FAILED: 'Kein Spielstand: Diskette nicht beschreibbar.',
 };
 
 // Kampfmeldungen mit Platzhaltern: {e} Gegner, {a}/{b} Zahlen, {i} Gegenstand, {w} Waffe,
@@ -161,6 +197,18 @@ const lists = {
     'Erste Schritte im Wahnsinn', 'Tiefer in den Abgrund', 'Herz der Finsternis', 'Wiedergeboren', 'Gezeichnet', 'Unberührbar',
     'Jäger der Jäger', 'Overkill', 'Ritualbrecher', 'Exorzist', 'Kammerjäger', 'Archivar des Grauens', 'Glück im Unglück', 'DOOMed', 'Wand-Umarmer',
   ],
+  ACHIEVEMENT_DESC: [
+    'Erreiche Ebene 2.', 'Erreiche Ebene 5.', 'Erreiche Ebene 10.', 'Starte deine erste Inkarnation.', "Erleide deine erste 'Eigenart'.",
+    'Gewinne einen Kampf, ohne Schaden zu erleiden.', 'Besiege deinen ersten Elite-Gegner.', "Besiege einen Gegner mit einem 'Gewaltig'-Angriff.",
+    'Unterbrich einen kanalisierenden Kultisten.', 'Weiche einem Gespenst aus und besiege es.', 'Besiege jeden Standard-Gegnertyp.',
+    'Finde alle Tagebucheinträge einer Ebene.', 'Überlebe eine Falle durch Ausweichen.', 'Benutze einen Cheat-Code (IDDQD oder Konami-Code).',
+    'Laufe 50-mal gegen eine Wand.',
+  ],
+  EIGENART_DESC: [
+    'Du bist übervorsichtig. (+2 Ausweichen, -1 Nahkampfskill)',
+    'Dein Zorn macht dich stark, aber unvorsichtig. (+1 Wunde bei allen Angriffen, -1 Schutz)',
+    'Du kannst nicht stillhalten. (+1 Max. Aktion, -2 Lebenspunkte)',
+  ],
   // Index wie AMBIENT_* in src/core/run.h (0 und 1 sind Geräusche)
   AMBIENT: [
     '', '',
@@ -240,7 +288,7 @@ let c = `// ERZEUGT von tools/gen-texts.mjs – nicht von Hand ändern.
 let total = 0;
 for (const [name, text] of Object.entries(single)) {
   h += `extern const u8 txt_${name.toLowerCase()}[];\n`;
-  c += `// ${text}\nconst u8 txt_${name.toLowerCase()}[] = {${bytes(text)}};\n`;
+  c += `// ${text.replace(/\n+/g, ' / ')}\nconst u8 txt_${name.toLowerCase()}[] = {${bytes(text)}};\n`;
   total += encode(text).length;
 }
 for (const [name, items] of Object.entries(lists)) {
