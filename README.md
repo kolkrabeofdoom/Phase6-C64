@@ -13,9 +13,9 @@ sondern nachweislich gleich (siehe [Regelwerk-Schutz](#regelwerk-schutz)).
 | 1 | Regelkern: Zufall, Würfel, Kampfwerte, Ebenenaufbau, Sicht, Monsterbewegung, Kampfablauf, Erkundungsablauf | ✅ fertig und geprüft |
 | 2 | Karte: Zeichensatz mit Umlauten, Nebel, Bewegung, Fallen, Tagebuch, Ebenenwechsel, Tod und Neustart | ✅ spielbar (im Emulator geprüft) |
 | 3 | Kampfbildschirm: Karten, Würfel, Aktionen, Reaktion, Protokoll | ✅ spielbar (im Emulator geprüft) |
-| 4 | Spielstand auf Diskette (Inkarnationen, LP-Bonus, Erfolge), Seiten für Hilfe, Charakterwerte und Erfolge | ✅ Seiten im Emulator geprüft · ⚠️ Speichern auf Diskette ungetestet |
-| 5 | Musik und Effekte auf dem SID | ✅ eingebaut, im Emulator gemessen · ⚠️ nach Gehör noch nicht abgestimmt |
-| 6 | Probespiel auf echter Hardware | offen (bisher VICE) |
+| 4 | Spielstand auf Diskette (Inkarnationen, LP-Bonus, Erfolge), Seiten für Hilfe, Charakterwerte und Erfolge | ✅ in VICE geprüft, auch das Speichern |
+| 5 | Musik und Effekte auf dem SID | ✅ im Emulator gemessen und in VICE probegehört |
+| 6 | Probespiel auf echter Hardware | offen (bisher nur VICE; Joystick ungetestet) |
 
 Das Spiel ist von Anfang bis Tod spielbar, mit Ton und mit der Vorschau an den Kampfaktionen (mittlerer Schaden,
 Trefferchance, Chance fürs Entwaffnen und Ausweichen – als Tabellen aus den Formeln des Browserspiels, 460 Werte
@@ -25,13 +25,27 @@ Nicht übernommen sind das Kampfprotokoll-Archiv und die Liste der besiegten Mon
 **Spielstand:** Die Datei `P6SAVE` auf der Diskette hält Inkarnationen, LP-Bonus, Erfolge und besiegte
 Gegnertypen. Geschrieben wird bei einem neuen Erfolg, einem erstmals besiegten Gegnertyp und beim Tod. Ohne
 Laufwerk oder mit schreibgeschützter Diskette läuft das Spiel ohne Spielstand weiter (Hinweis im Titelbild).
-Das Lesen und Schreiben ließ sich in der Testumgebung nicht ausführen (kein lauffähiges Laufwerk im Emulator
-ohne Original-ROMs) und ist bisher nur auf echter Hardware bzw. in VICE mit Original-ROMs prüfbar.
+Das Lesen und Schreiben ist in VICE mit Original-ROMs von Hand geprüft. Die automatischen Tests decken es
+nicht ab (kein lauffähiges Laufwerk im Emulator ohne Original-ROMs).
+
+### Herunterladen
+
+Fertige Dateien liegen unter [Releases](https://github.com/kolkrabeofdoom/Phase6-C64/releases):
+
+| Datei | Wofür |
+|---|---|
+| `phase6-c64-<version>.d64` | Diskettenabbild – die empfohlene Fassung, denn nur mit Diskette gibt es einen Spielstand |
+| `phase6-c64-<version>.prg` | Das Programm allein, zum direkten Starten (VICE-Autostart, Ultimate, SD2IEC). Der Spielstand landet auf dem Laufwerk 8, falls dort ein beschreibbarer Datenträger liegt – sonst läuft das Spiel ohne |
+
+Den jeweils neuesten Stand von `main` gibt es zusätzlich an jedem CI-Lauf unter „Artifacts“.
+Was sich von Version zu Version ändert, steht im [CHANGELOG](CHANGELOG.md).
 
 ### Starten
 
-`phase6.d64` ins Laufwerk (oder im Emulator/Ultimate einbinden), dann `LOAD"*",8,1` und `RUN`.
-Das fertige Abbild hängt an jedem CI-Lauf unter „Artifacts“.
+- **Diskette:** `phase6.d64` ins Laufwerk (oder im Emulator/Ultimate einbinden), dann `LOAD"*",8,1` und `RUN`.
+- **Programmdatei:** `LOAD"PHASE6",8,1` und `RUN` – oder in VICE einfach aufs Fenster ziehen.
+
+Gedacht ist das Spiel für PAL-Geräte; auf NTSC läuft es, die Musik klingt dort aber etwas höher und schneller.
 
 ### Steuerung
 
@@ -55,6 +69,12 @@ make                 # build/phase6.d64 und build/phase6.prg
 make test            # Regelkern prüfen
 make run             # in VICE starten
 ```
+
+### Veröffentlichen
+
+Ein Tag `v…` auf `main` genügt: Der Workflow „Release“ prüft den Regelkern, baut beide Dateien und legt das
+Release mit den Notizen aus `docs/releases/<tag>.md` an. Alternativ lässt er sich unter „Actions“ von Hand
+starten (Versionsnummer eingeben, das Tag entsteht dann von selbst).
 
 Liegt `oscar64` nicht im Pfad: `make OSCAR64=/pfad/zu/oscar64/bin/oscar64`. Die Texte (`src/ui/texts.c`) erzeugt `node tools/gen-texts.mjs`.
 
