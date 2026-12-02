@@ -1,6 +1,6 @@
 # Phase Six: NEXUS – C64
 #
-#   make          baut build/phase6.prg
+#   make          baut build/phase6.prg und das Diskettenabbild build/phase6.d64
 #   make test     prüft den Regelkern gegen das Browserspiel (PC und 6502-Emulator)
 #   make tables   erzeugt src/core/tables.h neu (braucht Node.js)
 #   make run      startet das Programm in VICE
@@ -29,13 +29,14 @@ WHAT_runs := 150 komplette Läufe bis zum Tod
 
 .PHONY: all test test-host test-6502 tables run clean
 
-all: build/phase6.prg
+all: build/phase6.d64
 
 build:
 	mkdir -p build
 
-build/phase6.prg: $(SOURCES) | build
-	$(OSCAR64) $(OFLAGS) -o=$@ src/main.c
+# Ein Aufruf erzeugt beides: das Programm und eine Diskette (1541) mit dem Programm als erster Datei
+build/phase6.d64 build/phase6.prg &: $(SOURCES) | build
+	$(OSCAR64) $(OFLAGS) -d64=build/phase6.d64 -o=build/phase6.prg src/main.c
 
 test: test-host test-6502
 
@@ -59,8 +60,8 @@ run6502 = $(OSCAR64) -e $(OFLAGS) -o=build/trace_$(1).prg tests/trace_$(1).c | g
 tables:
 	node tools/gen-tables.mjs
 
-run: build/phase6.prg
-	$(X64) -autostartprgmode 1 build/phase6.prg
+run: build/phase6.d64
+	$(X64) build/phase6.d64
 
 clean:
 	rm -rf build

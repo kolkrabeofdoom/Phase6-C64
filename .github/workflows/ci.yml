@@ -47,5 +47,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: phase6-c64
-          path: build/phase6.prg
+          path: |
+            build/phase6.d64
+            build/phase6.prg
           if-no-files-found: error

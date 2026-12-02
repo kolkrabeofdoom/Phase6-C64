@@ -20,6 +20,11 @@ sondern nachweislich gleich (siehe [Regelwerk-Schutz](#regelwerk-schutz)).
 `build/phase6.prg` ist als Erkundung spielbar. **Der Kampfbildschirm fehlt noch:** Trifft man ein Monster, gilt
 der Kampf vorläufig als gewonnen (ohne Stress, Schaden und Beute).
 
+### Starten
+
+`phase6.d64` ins Laufwerk (oder im Emulator/Ultimate einbinden), dann `LOAD"*",8,1` und `RUN`.
+Das fertige Abbild hängt an jedem CI-Lauf unter „Artifacts“.
+
 ### Steuerung
 
 - **Bewegen:** Joystick in Port 2, Cursortasten oder `H` `J` `K` `L`
@@ -31,7 +36,7 @@ der Kampf vorläufig als gewonnen (ohne Stress, Schaden und Beute).
 Voraussetzung: Oscar64 (aus dem Quelltext mit `make -C make compiler`), für die Tests zusätzlich ein C-Compiler.
 
 ```
-make                 # build/phase6.prg
+make                 # build/phase6.d64 und build/phase6.prg
 make test            # Regelkern prüfen
 make run             # in VICE starten
 ```
