@@ -1,5 +1,7 @@
 # Phase Six: NEXUS – Labyrinth für den C64
 
+![Phase Six: NEXUS – Labyrinth, Diskettenedition für den Commodore 64: Spielschachtel und 5¼-Zoll-Diskette](docs/images/diskettenedition.png)
+
 Portierung des Browserspiels [Phase6Revamped](https://github.com/kolkrabeofdoom/Phase6Revamped) auf den
 Commodore 64. Geschrieben in C mit dem Compiler [Oscar64](https://github.com/drmortalwombat/oscar64).
 
