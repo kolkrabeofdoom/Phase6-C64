@@ -7,11 +7,15 @@
 #define HIT_THRESHOLD 5
 #define CRIT_THRESHOLD 11
 
-// Die Einzelwürfe des letzten Wurfs (für die Anzeige). Bit 7 = durch eine 6 nachgewürfelt.
-#define MAX_ROLLS 64
+// Die Einzelwürfe für die Anzeige. Bit 7 = durch eine 6 nachgewürfelt.
+// Würfe werden angehängt, bis dice_reset() den Speicher leert (die Engine tut das je Schritt);
+// der zuletzt gemachte Wurf beginnt bei dice_last_start.
+#define MAX_ROLLS 96
 #define ROLL_EXPLODED 0x80
 extern u8 dice_rolls[MAX_ROLLS];
 extern u8 dice_roll_count;
+extern u8 dice_last_start;
+void dice_reset(void);
 
 typedef struct {
 	u8 normal_hits;

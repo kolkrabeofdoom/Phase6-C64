@@ -230,6 +230,7 @@ void level_generate(u8 level)
 		{
 			traps[trap_total].x = spawn_x;
 			traps[trap_total].y = spawn_y;
+			traps[trap_total].triggered = false;
 			trap_total++;
 		}
 	}

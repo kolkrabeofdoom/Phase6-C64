@@ -1,0 +1,338 @@
+[
+ {
+  "id": 0,
+  "name": "ENEMY_DEFEATED",
+  "argc": 0,
+  "re": "^<b>.*</b> wurde besiegt!$"
+ },
+ {
+  "id": 1,
+  "name": "LOOT_ITEM",
+  "argc": 0,
+  "re": "^Das Elite-Monster hinterlässt: "
+ },
+ {
+  "id": 2,
+  "name": "LOOT_WEAPON",
+  "argc": 2,
+  "re": "^Neue Waffe gefunden: "
+ },
+ {
+  "id": 3,
+  "name": "MISSION_FAILED",
+  "argc": 0,
+  "re": "^Mission gescheitert\\.$"
+ },
+ {
+  "id": 4,
+  "name": "ENEMY_APPEARS",
+  "argc": 0,
+  "re": "^<b>.*</b> erscheint!$"
+ },
+ {
+  "id": 5,
+  "name": "ENEMY_INTRO",
+  "argc": 0,
+  "re": null
+ },
+ {
+  "id": 6,
+  "name": "ABYSS",
+  "argc": 0,
+  "re": "^Du blickst in den Abgrund\\.\\.\\.$"
+ },
+ {
+  "id": 7,
+  "name": "CHECK",
+  "argc": 2,
+  "re": "^Probe gegen \\d+\\+: "
+ },
+ {
+  "id": 8,
+  "name": "STRESS_GAINED",
+  "argc": 1,
+  "re": "^Du erleidest <b>\\d+</b> Stress\\.$"
+ },
+ {
+  "id": 9,
+  "name": "HORROR",
+  "argc": 0,
+  "re": "^<b>VON GRAUEN ERFASST!</b>"
+ },
+ {
+  "id": 10,
+  "name": "NEW_EIGENART",
+  "argc": 0,
+  "re": "^Neue Eigenart: "
+ },
+ {
+  "id": 11,
+  "name": "ENEMY_DODGES",
+  "argc": 0,
+  "re": "löst sich auf und der Angriff geht ins Leere!$"
+ },
+ {
+  "id": 12,
+  "name": "DICE_RESULT",
+  "argc": 2,
+  "re": "^Würfel: \\d+ normal, \\d+ kritisch\\.$"
+ },
+ {
+  "id": 13,
+  "name": "CORRODE_SPLASH",
+  "argc": 0,
+  "re": "^Ätzender Schleim spritzt auf deine Rüstung!$"
+ },
+ {
+  "id": 14,
+  "name": "HIT_ENEMY",
+  "argc": 1,
+  "re": "^Treffer! <b>.*</b> erleidet <b>\\d+</b> Schaden\\.$"
+ },
+ {
+  "id": 15,
+  "name": "ATTACK_BLOCKED",
+  "argc": 0,
+  "re": "^Der Angriff wird abgewehrt!$"
+ },
+ {
+  "id": 16,
+  "name": "START_ATTACK",
+  "argc": 0,
+  "re": "^Du startest einen Angriff\\.$"
+ },
+ {
+  "id": 17,
+  "name": "START_AIMED_ATTACK",
+  "argc": 0,
+  "re": "^Du startest einen gezielten Angriff\\.$"
+ },
+ {
+  "id": 18,
+  "name": "START_MIGHTY",
+  "argc": 0,
+  "re": "^Du holst zu einem gewaltigen Schlag aus!$"
+ },
+ {
+  "id": 19,
+  "name": "TRY_DISARM",
+  "argc": 0,
+  "re": "^Du versuchst zu entwaffnen\\.$"
+ },
+ {
+  "id": 20,
+  "name": "DISARM_OK",
+  "argc": 0,
+  "re": "^Erfolg! <b>.*</b> ist entwaffnet\\.$"
+ },
+ {
+  "id": 21,
+  "name": "DISARM_FAIL",
+  "argc": 0,
+  "re": "^Entwaffnen gescheitert!$"
+ },
+ {
+  "id": 22,
+  "name": "AIM",
+  "argc": 1,
+  "re": "^Du zielst\\.\\.\\. \\(\\+2 Würfel\\)\\.$"
+ },
+ {
+  "id": 23,
+  "name": "BRACE",
+  "argc": 0,
+  "re": "^Du verschanzt dich!"
+ },
+ {
+  "id": 24,
+  "name": "USE_ITEM",
+  "argc": 0,
+  "re": "^Du benutzt <b>.*</b>\\.$"
+ },
+ {
+  "id": 25,
+  "name": "ADRENALINE",
+  "argc": 0,
+  "re": "^Ein Schuss Adrenalin!"
+ },
+ {
+  "id": 26,
+  "name": "RITUAL_INTERRUPTED",
+  "argc": 0,
+  "re": "^Das Ritual von <b>.*</b> wird unterbrochen!$"
+ },
+ {
+  "id": 27,
+  "name": "STUN_FLASH",
+  "argc": 0,
+  "re": "^Ein greller Blitz!"
+ },
+ {
+  "id": 28,
+  "name": "END_TURN",
+  "argc": 0,
+  "re": "^Du beendest deine Runde\\.$"
+ },
+ {
+  "id": 29,
+  "name": "DANGER_REACT",
+  "argc": 1,
+  "re": "^Gefahr! <b>\\d+</b> Treffer! Reagieren\\?$"
+ },
+ {
+  "id": 30,
+  "name": "ENEMY_ACTION",
+  "argc": 2,
+  "re": "^<b>.*</b> Aktion \\d+/\\d+$"
+ },
+ {
+  "id": 31,
+  "name": "ENEMY_DISARMED_WEAK",
+  "argc": 0,
+  "re": "ist entwaffnet und greift schwach an!$"
+ },
+ {
+  "id": 32,
+  "name": "ENEMY_ATTACKS",
+  "argc": 2,
+  "re": "^<b>.*</b> greift an! \\("
+ },
+ {
+  "id": 33,
+  "name": "ATTACK_MISSES",
+  "argc": 0,
+  "re": "^Der Angriff verfehlt!$"
+ },
+ {
+  "id": 34,
+  "name": "ENEMY_IS_STUNNED",
+  "argc": 0,
+  "re": "^<b>.*</b> ist betäubt!$"
+ },
+ {
+  "id": 35,
+  "name": "CHANNEL_RELEASE",
+  "argc": 0,
+  "re": "entfesselt die kanalisierte Energie!$"
+ },
+ {
+  "id": 36,
+  "name": "ENEMY_ATTACKS_MIGHTY",
+  "argc": 2,
+  "re": "^<b>.*</b> greift mächtig an! \\("
+ },
+ {
+  "id": 37,
+  "name": "RITUAL_BEGINS",
+  "argc": 0,
+  "re": "beginnt ein finsteres Ritual\\.\\.\\.$"
+ },
+ {
+  "id": 38,
+  "name": "ARMOR_PIERCED",
+  "argc": 0,
+  "re": "durchdringt deine Rüstung!$"
+ },
+ {
+  "id": 39,
+  "name": "BRACED_ABSORBS",
+  "argc": 0,
+  "re": "^Deine verschanzte Position absorbiert"
+ },
+ {
+  "id": 40,
+  "name": "ARMOR_BLOCKS",
+  "argc": 0,
+  "re": "^Deine Rüstung blockt den Angriff!$"
+ },
+ {
+  "id": 41,
+  "name": "IDDQD_HIT",
+  "argc": 1,
+  "re": "^<b>IDDQD</b> – der Treffer"
+ },
+ {
+  "id": 42,
+  "name": "INFECT_TOUCH",
+  "argc": 0,
+  "re": "^Die Berührung von <b>.*</b> schwächt dich!$"
+ },
+ {
+  "id": 43,
+  "name": "STATUS_NOW",
+  "argc": 0,
+  "re": "^Du bist nun <b>"
+ },
+ {
+  "id": 44,
+  "name": "DAMAGE_TAKEN",
+  "argc": 1,
+  "re": "^Du erleidest <b>\\d+</b> Schaden\\.$"
+ },
+ {
+  "id": 45,
+  "name": "LIFESTEAL",
+  "argc": 1,
+  "re": "heilt sich um <b>\\d+</b> Leben!$"
+ },
+ {
+  "id": 46,
+  "name": "TRY_DODGE",
+  "argc": 0,
+  "re": "^Du versuchst auszuweichen\\.\\.\\.$"
+ },
+ {
+  "id": 47,
+  "name": "DODGE_OK",
+  "argc": 0,
+  "re": "^Erfolgreich ausgewichen!$"
+ },
+ {
+  "id": 48,
+  "name": "COUNTER",
+  "argc": 0,
+  "re": "^Du nutzt die Gelegenheit für einen Gegenangriff!$"
+ },
+ {
+  "id": 49,
+  "name": "COUNTER_HIT",
+  "argc": 1,
+  "re": "^Dein Gegenangriff trifft!"
+ },
+ {
+  "id": 50,
+  "name": "COUNTER_BLOCKED",
+  "argc": 0,
+  "re": "^Dein Gegenangriff wird abgewehrt\\.$"
+ },
+ {
+  "id": 51,
+  "name": "DODGE_FAIL",
+  "argc": 0,
+  "re": "^Ausweichen fehlgeschlagen!$"
+ },
+ {
+  "id": 52,
+  "name": "IDDQD_BLEED",
+  "argc": 0,
+  "re": "^<b>IDDQD</b> – die Blutung"
+ },
+ {
+  "id": 53,
+  "name": "BLEED_LOSS",
+  "argc": 1,
+  "re": "^Du verlierst <b>1</b> Leben durch Blutung\\.$"
+ },
+ {
+  "id": 54,
+  "name": "ARMOR_CORRODED",
+  "argc": 0,
+  "re": "^Deine Rüstung ist korrodiert!$"
+ },
+ {
+  "id": 55,
+  "name": "YOUR_TURN",
+  "argc": 0,
+  "re": "^Du bist am Zug\\.$"
+ }
+]

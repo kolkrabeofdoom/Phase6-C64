@@ -10,10 +10,19 @@
 OSCAR64 ?= oscar64
 CC ?= cc
 X64 ?= x64sc
+SHELL := /bin/bash
 
-CORE := src/core/rng.c src/core/dice.c src/core/combat.c src/core/level.c
+CORE := src/core/rng.c src/core/dice.c src/core/combat.c src/core/level.c src/core/engine.c src/core/run.c
 SOURCES := $(wildcard src/*.c src/*.h src/core/*.c src/core/*.h)
-REFERENCE := tests/reference/rules-500.txt.gz
+
+# Prüfläufe: Name, Vergleichsdatei, Beschreibung
+TRACES := rules combats runs
+REF_rules := tests/reference/rules-500.txt.gz
+REF_combats := tests/reference/combats-600.txt.gz
+REF_runs := tests/reference/runs-150.txt.gz
+WHAT_rules := 500 Seeds (Ebenen, Sicht, Monster, Kampfwerte, Fallen)
+WHAT_combats := 600 komplette Kämpfe
+WHAT_runs := 150 komplette Läufe bis zum Tod
 
 .PHONY: all test test-host test-6502 tables run clean
 
@@ -29,16 +38,20 @@ test: test-host test-6502
 
 # Derselbe Quelltext, übersetzt für den PC
 test-host: | build
-	$(CC) -std=c99 -Wall -Wextra -Wno-unknown-pragmas -O2 -o build/trace_rules tests/trace_rules.c $(CORE)
-	./build/trace_rules > build/rules-host.txt
-	gzip -dc $(REFERENCE) | cmp - build/rules-host.txt
-	@echo "PC:   500 Seeds zeichengleich mit dem Browserspiel"
+	@for t in $(TRACES); do \
+		$(CC) -std=c99 -Wall -Wextra -Werror -Wno-unknown-pragmas -O2 -o build/trace_$$t tests/trace_$$t.c $(CORE) || exit 1; \
+	done
+	@./build/trace_rules | cmp - <(gzip -dc $(REF_rules)) && echo "PC:   $(WHAT_rules) – zeichengleich mit dem Browserspiel"
+	@./build/trace_combats | cmp - <(gzip -dc $(REF_combats)) && echo "PC:   $(WHAT_combats) – zeichengleich mit dem Browserspiel"
+	@./build/trace_runs | cmp - <(gzip -dc $(REF_runs)) && echo "PC:   $(WHAT_runs) – zeichengleich mit dem Browserspiel"
 
-# … und für den 6502, ausgeführt im Emulator von Oscar64
+# … und für den 6502, ausgeführt im Emulator von Oscar64 (dauert etwa eine Minute)
 test-6502: | build
-	$(OSCAR64) -e -n -O2 -o=build/trace_rules.prg tests/trace_rules.c | grep -v -e "^Running emulation" -e "^Emulation result" > build/rules-6502.txt
-	gzip -dc $(REFERENCE) | cmp - build/rules-6502.txt
-	@echo "6502: 500 Seeds zeichengleich mit dem Browserspiel"
+	@$(call run6502,rules) | cmp - <(gzip -dc $(REF_rules)) && echo "6502: $(WHAT_rules) – zeichengleich mit dem Browserspiel"
+	@$(call run6502,combats) | cmp - <(gzip -dc $(REF_combats)) && echo "6502: $(WHAT_combats) – zeichengleich mit dem Browserspiel"
+	@$(call run6502,runs) | cmp - <(gzip -dc $(REF_runs)) && echo "6502: $(WHAT_runs) – zeichengleich mit dem Browserspiel"
+
+run6502 = $(OSCAR64) -e -n -O2 -o=build/trace_$(1).prg tests/trace_$(1).c | grep -v -e "^Running emulation" -e "^Emulation result"
 
 tables:
 	node tools/gen-tables.mjs

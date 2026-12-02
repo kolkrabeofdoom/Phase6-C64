@@ -39,6 +39,7 @@ typedef struct {
 
 typedef struct {
 	u8 x, y;
+	bool triggered;
 } MapTrap;
 
 extern MapMonster monsters[MAX_MONSTERS];
