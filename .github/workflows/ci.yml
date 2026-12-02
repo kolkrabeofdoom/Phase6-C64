@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Fester Stand des Compilers, damit jeder Lauf dasselbe Ergebnis liefert
+  OSCAR64_REF: 22408f2f54c8f1a0fcdcde469095538a2c14522c
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Oscar64 aus dem Zwischenspeicher
+        id: oscar
+        uses: actions/cache@v4
+        with:
+          path: oscar64
+          key: oscar64-${{ runner.os }}-${{ env.OSCAR64_REF }}
+
+      - name: Oscar64 bauen
+        if: steps.oscar.outputs.cache-hit != 'true'
+        run: |
+          git init -q oscar64
+          git -C oscar64 fetch -q --depth 1 https://github.com/drmortalwombat/oscar64 "$OSCAR64_REF"
+          git -C oscar64 checkout -q FETCH_HEAD
+          make -C oscar64/make -j4 compiler
+
+      - name: Regelkern gegen das Browserspiel prüfen
+        run: make test OSCAR64="$PWD/oscar64/bin/oscar64"
+
+      - name: Programm bauen
+        run: make OSCAR64="$PWD/oscar64/bin/oscar64"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: phase6-c64
+          path: build/phase6.prg
+          if-no-files-found: error
