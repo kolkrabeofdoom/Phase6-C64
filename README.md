@@ -157,3 +157,5 @@ im Makefile). Wer Compiler oder Schalter ändert, lässt zuerst `make test` lauf
   `-limitcycles` und `-exitscreenshot` entsteht daraus ohne Zutun ein Bildschirmfoto.
 - **Emulator:** VICE. Die Original-ROMs liegen VICE-Paketen oft nicht bei; für automatische
   Tests reichen die freien [Open ROMs](https://github.com/MEGA65/open-roms).
+
+![Werbeanzeige im Stil der Achtziger: „Das Abenteuer liegt unterm Weihnachtsbaum!“ – Phase Six: NEXUS – Labyrinth für den Commodore 64](docs/images/weihnachtswerbung.png)
