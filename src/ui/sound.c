@@ -2,6 +2,7 @@
 #include "sound_data.h"
 #include "music_data.h"
 #include <c64/sid.h>
+#include <c64/vic.h>
 
 #define MASTER_VOLUME 15
 #define FILTER_LOWPASS 0x10
@@ -22,6 +23,7 @@ bool snd_enabled = true;
 // Zustand – wird vom Interrupt gelesen und geschrieben
 static volatile u8 music_song = MUSIC_NONE; // läuft gerade
 static u8 music_wanted = MUSIC_NONE;        // soll laufen (auch wenn der Ton aus ist)
+static volatile bool music_paused;
 static u16 music_wait;       // Zeit bis zur nächsten Zeile in 1/256 Takten
 static u16 music_length;     // Länge einer Zeile in 1/256 Takten
 static u16 game_length;      // … des Spielstücks (hängt von der Ebene ab)
@@ -56,7 +58,7 @@ static u8 gap_left;
 static u16 tone_freq;
 static i16 tone_delta;
 static u8 noise_left;
-static u8 effect_now = NONE;
+static volatile u8 effect_now = NONE;
 
 static u16 old_irq;
 
@@ -131,7 +133,7 @@ __interrupt void snd_tick(void)
 
 	// --- Musik ------------------------------------------------------------------------------
 	u8 song = music_song;
-	if (song == MUSIC_NONE)
+	if (song == MUSIC_NONE || music_paused)
 		return;
 	bool lead_free = effect_now == NONE || sfx_tone_count[effect_now] == 0;
 	bool perc_free = effect_now == NONE || sfx_noise_freq[effect_now] == 0;
@@ -395,6 +397,28 @@ static void music_start(u8 song)
 	sid.resfilt = song_resfilt[song];
 	sid.fmodevol = FILTER_LOWPASS | MASTER_VOLUME;
 	music_song = song;
+}
+
+void snd_pause(bool on)
+{
+	if (!on)
+	{
+		music_paused = false; // jede Stimme setzt mit ihrer nächsten Note wieder ein
+		return;
+	}
+	// laufende Effekte erst ausklingen lassen (höchstens gut zwei Sekunden)
+	for (u8 n = 0; n < 120 && (effect_now != NONE || queue_count); n++)
+		vic_waitFrame();
+	music_paused = true;
+	if (music_song == MUSIC_NONE)
+		return;
+	// Tasten loslassen: Die Töne klingen aus
+	for (u8 v = 0; v < 3; v++)
+	{
+		u8 i = m_ins[v];
+		m_gate[v] = false;
+		sidreg[voice_reg[v] + 4] = i != NONE && ins_drum[i] == NONE ? ins_wave[i] : 0;
+	}
 }
 
 void snd_music(u8 song)

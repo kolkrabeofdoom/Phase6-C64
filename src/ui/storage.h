@@ -19,7 +19,11 @@ extern bool save_works;
 // Beim Programmstart: Spielstand lesen (fehlt er, gelten Anfangswerte).
 void save_load(void);
 
-// Erfolg freischalten. Rückgabe: true, wenn er neu ist (dann wurde gespeichert).
+// Die folgenden Aufrufe merken die Änderung nur vor. Geschrieben wird mit save_flush – in einem
+// ruhigen Moment (Meldungsfenster, Tod, Titelbild), denn solange das Laufwerk arbeitet, steht die Musik.
+void save_flush(void);
+
+// Erfolg freischalten. Rückgabe: true, wenn er neu ist.
 bool save_unlock(u8 achievement);
 bool save_has(u8 achievement);
 // Besiegten Gegnertyp merken. Rückgabe: true, wenn inzwischen alle Typen besiegt sind.

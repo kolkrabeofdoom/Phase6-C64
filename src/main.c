@@ -51,6 +51,7 @@ static void show_message_box(const u8 * title, u8 border, u8 title_color)
 	u8 ty = open_box(y, h, title, border, title_color);
 	scr_wrap(BOX_X + 2, ty, BOX_INNER, text_buffer, COL_LT_GREY);
 	scr_text_centered(y + h - 2, txt_continue, COL_WHITE);
+	save_flush(); // während das Fenster steht
 	wait_confirm();
 }
 
@@ -157,6 +158,7 @@ static void handle_trap(void)
 	scr_wrap(BOX_X + 2, ty + 2, BOX_INNER, text_buffer, run.trap_success ? COL_LT_GREEN : COL_LT_RED);
 	hud_draw();
 	scr_text_centered(y + h - 2, txt_continue, COL_WHITE);
+	save_flush(); // während das Fenster steht
 	wait_confirm();
 	run_dismiss();
 }
@@ -277,6 +279,7 @@ static void title_texts(u8 incarnation)
 
 static bool title_screen(u8 incarnation)
 {
+	save_flush();
 	title_texts(incarnation);
 	snd_music(MUSIC_INTRO);
 
@@ -372,6 +375,7 @@ static void play_run(u8 incarnation, u8 kill_bonus, bool with_konami)
 			handle_level_complete();
 			continue;
 		case BLOCK_DEATH:
+			save_flush(); // vor der neuen Musik, damit sie nicht gleich wieder stockt
 			snd_music(MUSIC_OVER);
 			handle_death();
 			return;

@@ -1,4 +1,5 @@
 #include "storage.h"
+#include "sound.h"
 #include "../core/combat.h"
 #include <c64/kernalio.h>
 
@@ -53,11 +54,30 @@ void save_load(void)
 #endif
 }
 
-static void save_write(void)
+static void save_write(void);
+
+// Geändert, aber noch nicht auf der Diskette
+static bool dirty;
+
+void save_flush(void)
 {
+	if (!dirty)
+		return;
+	dirty = false;
 #ifndef DEMO
 	if (!save_works)
 		return;
+	// Während das Laufwerk arbeitet, kommt der Ton-Interrupt nur unregelmäßig zum Zug:
+	// Die Musik schweigt so lange, statt auf einem Ton hängen zu bleiben.
+	snd_pause(true);
+	save_write();
+	snd_pause(false);
+#endif
+}
+
+static void save_write(void)
+{
+#ifndef DEMO
 	buffer[0] = 'P';
 	buffer[1] = '6';
 	buffer[2] = 1;
@@ -100,7 +120,7 @@ bool save_unlock(u8 achievement)
 	if (save_has(achievement))
 		return false;
 	save.achievements |= (u16)1 << achievement;
-	save_write();
+	dirty = true;
 	return true;
 }
 
@@ -110,7 +130,7 @@ bool save_defeated(u8 enemy_type)
 	if (!(save.defeated_types & bit))
 	{
 		save.defeated_types |= bit;
-		save_write();
+		dirty = true;
 	}
 	return save.defeated_types == (1 << ENEMY_TYPE_COUNT) - 1;
 }
@@ -120,5 +140,5 @@ void save_death(u16 kills)
 	if (save.incarnations < 255)
 		save.incarnations++;
 	save.kill_bonus = kills > 200 ? 200 : (u8)kills;
-	save_write();
+	dirty = true;
 }

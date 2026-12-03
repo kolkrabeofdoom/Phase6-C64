@@ -26,7 +26,8 @@ gegen dessen Funktionen verglichen).
 Nicht übernommen sind das Kampfprotokoll-Archiv und die Liste der besiegten Monster einer Ebene.
 
 **Spielstand:** Die Datei `P6SAVE` auf der Diskette hält Inkarnationen, LP-Bonus, Erfolge und besiegte
-Gegnertypen. Geschrieben wird bei einem neuen Erfolg, einem erstmals besiegten Gegnertyp und beim Tod. Ohne
+Gegnertypen. Vorgemerkt wird bei einem neuen Erfolg, einem erstmals besiegten Gegnertyp und beim Tod; geschrieben wird,
+sobald das nächste Meldungsfenster steht (bzw. beim Tod und auf dem Titelbild). Die Musik pausiert so lange. Ohne
 Laufwerk oder mit schreibgeschützter Diskette läuft das Spiel ohne Spielstand weiter (Hinweis im Titelbild).
 Das Lesen und Schreiben ist in VICE mit Original-ROMs von Hand geprüft. Die automatischen Tests decken es
 nicht ab (kein lauffähiges Laufwerk im Emulator ohne Original-ROMs).

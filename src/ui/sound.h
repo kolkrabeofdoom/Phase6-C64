@@ -16,6 +16,9 @@ enum { MUSIC_INTRO, MUSIC_GAME, MUSIC_OVER, MUSIC_NONE = 255 };
 void snd_music(u8 song);
 // Das Spielstück wird mit jeder Ebene schneller.
 void snd_set_level(u8 level);
+// Musik anhalten (die Töne klingen aus) bzw. weiterspielen – für die Zeit, in der das Laufwerk
+// arbeitet. Beim Anhalten wird gewartet, bis laufende Effekte verklungen sind.
+void snd_pause(bool on);
 // Ton insgesamt an/aus (das gewählte Stück setzt beim Einschalten neu ein); Rückgabe: neuer Zustand.
 bool snd_toggle(void);
 extern bool snd_enabled;
