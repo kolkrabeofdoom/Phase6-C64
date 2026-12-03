@@ -1,4 +1,4 @@
-// Erzeugt src/ui/sound_data.h: Musik und Effekte des Browserspiels (src/systems/Synth.ts dort),
+// Erzeugt src/ui/sound_data.h: die Effekte des Browserspiels (src/systems/Synth.ts dort),
 // umgerechnet in SID-Registerwerte. Aufruf: node tools/gen-sound.mjs
 //
 // Der Abspieler läuft im 60-Hz-Takt des Kernal-Interrupts; Zeiten sind in Sechzigstelsekunden.
@@ -8,32 +8,6 @@ const PAL_CLOCK = 985248;
 const reg = (hz) => Math.min(65535, Math.round((hz * 16777216) / PAL_CLOCK));
 const ticks = (seconds) => Math.max(1, Math.round(seconds * 60));
 const hex = (v) => `0x${v.toString(16).padStart(4, '0')}`;
-
-// --- Musik (64 Schritte, wie im Browserspiel) ------------------------------------------
-const leadNotes = [
-  554, 392, 440, 494, 554, 392, 440, 494, 554, 494, 440, 392, 440, 494, 440, 392,
-  554, 392, 440, 494, 554, 392, 440, 494, 554, 494, 440, 392, 370, 330, 311, 330,
-  554, 392, 440, 494, 554, 392, 440, 494, 554, 494, 440, 392, 440, 494, 440, 392,
-  554, 392, 440, 494, 554, 0, 494, 0, 440, 0, 494, 0, 554, 0, 0, 0,
-];
-const bassNotes = [
-  69, 69, 69, 69, 49, 49, 55, 55, 69, 69, 69, 69, 49, 49, 41, 41,
-  69, 69, 69, 69, 49, 49, 55, 55, 69, 69, 69, 69, 57, 57, 56, 56,
-  69, 69, 69, 69, 49, 49, 55, 55, 69, 69, 69, 69, 49, 49, 41, 41,
-  69, 69, 69, 69, 49, 49, 55, 55, 69, 69, 69, 69, 57, 57, 56, 56,
-];
-const percPattern = [
-  1, 0, 0.5, 0, 1, 0, 0.5, 0, 1, 0, 0.5, 0, 1, 0.5, 0.8, 0.5,
-  1, 0, 0.5, 0, 1, 0, 0.5, 0, 1, 0, 0.5, 0, 1, 0.5, 1, 0.8,
-  1, 0, 0.5, 0, 1, 0, 0.5, 0, 1, 0, 0.5, 0, 1, 0.5, 0.8, 0.5,
-  1, 0, 0.5, 0, 1, 0, 0.5, 0, 1, 0, 0.5, 0, 1, 0.5, 1, 0.8,
-];
-// Schlagzeug: 0 = Pause, sonst Ausklingzeit des SID (Decay): Akzent länger
-const perc = percPattern.map((v) => (v === 0 ? 0 : v === 1 ? 3 : v >= 0.8 ? 2 : 1));
-
-// Notenlänge je Ebene: (125 - Ebene * 5) ms, in 1/256 Takten; mindestens 2 Takte
-const MAX_TEMPO_LEVEL = 24;
-const tempo = Array.from({ length: MAX_TEMPO_LEVEL + 1 }, (_, level) => Math.max(512, Math.round(((125 - level * 5) / 1000) * 60 * 256)));
 
 // --- Effekte ---------------------------------------------------------------------------
 // Reihenfolge wie SND_* in src/core/engine.h
@@ -106,30 +80,11 @@ const rows = (list, perRow, fmt) => {
 };
 
 writeFileSync(new URL('../src/ui/sound_data.h', import.meta.url), `// ERZEUGT von tools/gen-sound.mjs – nicht von Hand ändern.
-// Musik und Effekte des Browserspiels als SID-Registerwerte (PAL). Zeiten in 1/60 s.
+// Effekte des Browserspiels als SID-Registerwerte (PAL). Zeiten in 1/60 s. Die Musik: music_data.h
 #ifndef SOUND_DATA_H
 #define SOUND_DATA_H
 
 #include "../core/types.h"
-
-#define MUSIC_STEPS ${leadNotes.length}
-// Melodie (Rechteck), 0 = Pause
-static const u16 music_lead[MUSIC_STEPS] = {
-${rows(leadNotes.map(reg), 8, hex)}
-};
-// Bass (Sägezahn)
-static const u16 music_bass[MUSIC_STEPS] = {
-${rows(bassNotes.map(reg), 8, hex)}
-};
-// Schlagzeug (Rauschen): 0 = Pause, sonst Ausklingzeit (Decay)
-static const u8 music_perc[MUSIC_STEPS] = {
-${rows(perc, 16, String)}
-};
-// Notenlänge je Ebene in 1/256 Takten: (125 - Ebene * 5) ms, mindestens 2 Takte
-#define MAX_TEMPO_LEVEL ${MAX_TEMPO_LEVEL}
-static const u16 music_tempo[MAX_TEMPO_LEVEL + 1] = {
-${rows(tempo, 8, String)}
-};
 
 // Die Tabellen sind nach Feldern getrennt: Der Abspieler läuft im Interrupt und soll ohne
 // Multiplikation auf die Einträge zugreifen können.
@@ -156,4 +111,4 @@ static const u8 sfx_noise_attack[SFX_COUNT] = { ${table.map((x) => x.noiseAttack
 
 #endif
 `);
-console.log(`Musik: ${leadNotes.length} Schritte, Effekte: ${table.length}, Töne: ${tones.length}`);
+console.log(`Effekte: ${table.length}, Töne: ${tones.length}`);

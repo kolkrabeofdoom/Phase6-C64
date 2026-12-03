@@ -16,7 +16,7 @@ sondern nachweislich gleich (siehe [Regelwerk-Schutz](#regelwerk-schutz)).
 | 2 | Karte: Zeichensatz mit Umlauten, Nebel, Bewegung, Fallen, Tagebuch, Ebenenwechsel, Tod und Neustart | ✅ spielbar (im Emulator geprüft) |
 | 3 | Kampfbildschirm: Karten, Würfel, Aktionen, Reaktion, Protokoll | ✅ spielbar (im Emulator geprüft) |
 | 4 | Spielstand auf Diskette (Inkarnationen, LP-Bonus, Erfolge), Seiten für Hilfe, Charakterwerte und Erfolge | ✅ in VICE geprüft, auch das Speichern |
-| 5 | Musik und Effekte auf dem SID | ✅ im Emulator gemessen und in VICE probegehört |
+| 5 | Effekte des Browserspiels und eigene Musik (drei Stücke) auf dem SID | ✅ im Emulator gemessen · Effekte in VICE probegehört |
 | 6 | Probespiel auf echter Hardware | offen (bisher nur VICE; Joystick ungetestet) |
 
 Das Spiel ist von Anfang bis Tod spielbar, mit Ton und mit der Vorschau an den Kampfaktionen (mittlerer Schaden,
@@ -60,7 +60,7 @@ Gedacht ist das Spiel für PAL-Geräte; auf NTSC läuft es, die Musik klingt dor
 - **Konami-Code** auf dem Titelbild: ↑ ↑ ↓ ↓ ← → ← → B A – mit dem Joystick zweimal Feuer statt B und A.
   Der Lauf beginnt dann unverwundbar.
 - **Seiten (auf der Karte):** `F1` Spielanleitung, `F3` Charakterwerte, `F5` Erfolge
-- **Ton an/aus:** `F7` (auf der Karte)
+- **Ton an/aus:** `F7` (auf dem Titelbild und auf der Karte)
 
 ## Bauen
 
@@ -70,6 +70,7 @@ Voraussetzung: Oscar64 (aus dem Quelltext mit `make -C make compiler`), für die
 make                 # build/phase6.d64 und build/phase6.prg
 make test            # Regelkern prüfen
 make run             # in VICE starten
+make music           # Musiktabellen neu erzeugen (braucht Python 3)
 ```
 
 ### Veröffentlichen
@@ -121,19 +122,30 @@ der LP-Bonus aus dem letzten Leben ist auf 200 begrenzt.
 
 ## Ton
 
-Musik und Effekte stammen aus dem Browserspiel (`src/systems/Synth.ts` dort): dieselben 64 Schritte Melodie,
-Bass und Schlagzeug, dieselben Tonfolgen und Dauern der 15 Effekte. `tools/gen-sound.mjs` rechnet sie in
-SID-Registerwerte um (`src/ui/sound_data.h`), der Abspieler in `src/ui/sound.c` hängt am 60-Hz-Interrupt.
+**Effekte** stammen aus dem Browserspiel (`src/systems/Synth.ts` dort): dieselben Tonfolgen und Dauern der
+15 Effekte, von `tools/gen-sound.mjs` in SID-Registerwerte umgerechnet (`src/ui/sound_data.h`).
 
-- **Stimmen:** 1 Bass (Sägezahn), 2 Melodie (Rechteck), 3 Schlagzeug (Rauschen). Effekte leihen sich Stimme 2
-  (Ton) und 3 (Rauschen); der Bass läuft weiter. Mehrere Effekte kurz hintereinander werden nacheinander gespielt.
-- **Tempo:** wie im Original mit jeder Ebene schneller (Notenlänge 125 ms − 5 ms je Ebene, hier mindestens 33 ms).
-- **Unterschiede zum Browser:** Der SID kennt keine frei einstellbare Lautstärke je Stimme und keine Filter wie
-  der Browser. Lautstärken sind über Haltepegel bzw. Anschlagzeit angenähert, gefiltertes Rauschen über die
-  Tonhöhe des Rauschens. Die Musik läuft während der Fenster weiter (im Browser pausiert sie dort).
-- **Geprüft** ist per Aufnahme im Emulator, dass Bass und Melodie die Noten der Vorlage spielen und alle 15
-  Effekte mit passender Dauer und Tonhöhe erklingen (`tests/sound_check.c`). **Nicht geprüft** ist der Klang –
-  die Werte zum Abstimmen stehen oben in `sound.c` und in `gen-sound.mjs`. Frequenzen gelten für PAL.
+**Die Musik ist eigens für den C64 geschrieben** – die acht Sekunden lange Schleife des Browserspiels trägt auf
+dem SID nicht weit. Es gibt drei Stücke:
+
+| Stück | Wo | Art |
+|---|---|---|
+| „Tiefe“ (41 s, d-Moll) | Titelbild | langsam und dunkel: gefilterter Bordun, Dreiecksmelodie mit Echo, flirrende Akkorde |
+| „Sequenz“ (61 s, a-Moll) | im Spiel | Berliner Schule: laufende Sechzehntel-Sequenz mit Filterfahrt und Echo, darüber ein langsames Thema |
+| „Vorstoß“ (61 s, e-Moll) | Game Over | treibend: Oktavbass, Schlagzeug, eingängiges Thema |
+
+- **Quelle:** `tools/gen-music.py` enthält die Noten und Instrumente und erzeugt daraus `src/ui/music_data.h`
+  (`make music`). Mit `python3 tools/gen-music.py --sid <ordner>` entstehen die Stücke zum Probehören als `.sid`.
+- **Abspieler:** `src/ui/sound.c`, am 60-Hz-Interrupt. Er kann Pulsbreiten-Modulation, Vibrato, ein Arpeggio,
+  Schlagzeug-Klangtabellen, einen Filterverlauf je Stück und setzt die Hüllkurve vor jeder Note zurück.
+- **Tempo:** Das Spielstück wird wie im Original mit jeder Ebene schneller (Zeilenlänge 125 ms − 5 ms je Ebene,
+  hier mindestens 67 ms). Titel- und Game-Over-Musik haben ein festes Tempo.
+- **Effekte und Musik:** Effekte leihen sich Stimme 2 (Ton) und 3 (Rauschen); die Musik schweigt dort bis zu
+  ihrer nächsten Note. Stimme 1 läuft durch.
+- **Filter:** „Tiefe“ und „Sequenz“ leben vom Filter, und der klingt auf einem 6581 anders als auf einem 8580.
+  Die Verläufe stehen in `gen-music.py` (`cutoff`). Frequenzen gelten für PAL.
+- **Geprüft** ist per Aufnahme im Emulator, dass der Abspieler im Spiel dieselben Töne spielt wie die Hörproben
+  und dass alle 15 Effekte mit passender Dauer und Tonhöhe erklingen (`tests/sound_check.c`).
 
 ## Compiler
 

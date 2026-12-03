@@ -1,7 +1,6 @@
-// Ton auf dem SID: Musik und Effekte des Browserspiels.
-//   Stimme 1: Bass (Sägezahn)
-//   Stimme 2: Melodie (Rechteck) – oder der Ton eines Effekts
-//   Stimme 3: Schlagzeug (Rauschen) – oder das Rauschen eines Effekts
+// Ton auf dem SID: eigene Musik der C64-Fassung und die Effekte des Browserspiels.
+// Die Musik nutzt alle drei Stimmen; Effekte leihen sich Stimme 2 (Ton) und Stimme 3 (Rauschen),
+// die Musik schweigt dort dann bis zur nächsten Note.
 // Der Abspieler hängt am 60-Hz-Interrupt des Kernals.
 #ifndef SOUND_H
 #define SOUND_H
@@ -11,11 +10,13 @@
 void snd_init(void);
 // Effekt SND_* abspielen. Mehrere Effekte kurz hintereinander werden nacheinander gespielt.
 void snd_play(u8 effect);
-// Musik an/aus (beginnt immer am Anfang).
-void snd_music(bool on);
-// Die Musik wird mit jeder Ebene schneller.
+// Musikstücke (Reihenfolge wie in tools/gen-music.py)
+enum { MUSIC_INTRO, MUSIC_GAME, MUSIC_OVER, MUSIC_NONE = 255 };
+// Stück wählen; ein laufendes Stück spielt weiter, ein anderes beginnt am Anfang.
+void snd_music(u8 song);
+// Das Spielstück wird mit jeder Ebene schneller.
 void snd_set_level(u8 level);
-// Ton insgesamt an/aus; Rückgabe: neuer Zustand.
+// Ton insgesamt an/aus (das gewählte Stück setzt beim Einschalten neu ein); Rückgabe: neuer Zustand.
 bool snd_toggle(void);
 extern bool snd_enabled;
 

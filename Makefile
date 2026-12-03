@@ -27,7 +27,7 @@ WHAT_rules := 500 Seeds (Ebenen, Sicht, Monster, Kampfwerte, Fallen)
 WHAT_combats := 600 komplette Kämpfe
 WHAT_runs := 150 komplette Läufe bis zum Tod
 
-.PHONY: all test test-host test-6502 tables run clean
+.PHONY: all test test-host test-6502 tables music run clean
 
 all: build/phase6.d64
 
@@ -59,6 +59,9 @@ run6502 = $(OSCAR64) -e $(OFLAGS) -o=build/trace_$(1).prg tests/trace_$(1).c | g
 
 tables:
 	node tools/gen-tables.mjs
+
+music:
+	python3 tools/gen-music.py
 
 run: build/phase6.d64
 	$(X64) build/phase6.d64

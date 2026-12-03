@@ -272,6 +272,7 @@ static bool title_screen(u8 incarnation)
 	scr_text_centered(22, txt_keys_hint, COL_DARK_GREY);
 	if (!save_works)
 		scr_text_centered(24, txt_save_failed, COL_ORANGE);
+	snd_music(MUSIC_INTRO);
 
 #ifdef DEMO
 	return false;
@@ -283,6 +284,11 @@ static bool title_screen(u8 incarnation)
 		u8 in = input_poll();
 		if (in == IN_NONE)
 			continue;
+		if (in == IN_OTHER && input_key == 136) // F7: Ton an/aus
+		{
+			snd_toggle();
+			continue;
+		}
 		if (in >= IN_UP && in <= IN_RIGHT)
 		{
 			if (pos < 8 && in == konami[pos])
@@ -312,7 +318,7 @@ static void play_run(u8 incarnation, u8 kill_bonus, bool with_konami)
 	run_start();
 	scr_clear();
 	snd_set_level(run.level);
-	snd_music(true);
+	snd_music(MUSIC_GAME);
 	if (with_konami)
 	{
 		run_activate_konami();
@@ -350,7 +356,7 @@ static void play_run(u8 incarnation, u8 kill_bonus, bool with_konami)
 			handle_level_complete();
 			continue;
 		case BLOCK_DEATH:
-			snd_music(false);
+			snd_music(MUSIC_OVER);
 			handle_death();
 			return;
 		}
@@ -370,8 +376,7 @@ static void play_run(u8 incarnation, u8 kill_bonus, bool with_konami)
 			}
 			else if (in == IN_OTHER && input_key == 136) // F7: Ton an/aus
 			{
-				if (snd_toggle())
-					snd_music(true);
+				snd_toggle();
 			}
 			else if (in == IN_OTHER && page_for_key(input_key))
 			{
