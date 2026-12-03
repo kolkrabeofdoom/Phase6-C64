@@ -243,7 +243,7 @@ def player(base, data_addr, loop_addr):
     return bytes(code)
 
 
-def build(song, author='Frank Kroener / Claude', released='2026 Phase Six: NEXUS'):
+def build(song, author='Kolkrabe of Doom', released='2026 Phase Six: NEXUS'):
     prefix, data, frames = song.stream()
     base = 0x1000
     probe = player(base, 0, 0)
