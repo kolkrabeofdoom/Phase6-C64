@@ -12,8 +12,6 @@ Ausführlich: [docs/releases/v1.1.0.md](docs/releases/v1.1.0.md)
 - Titelbild als Mehrfarben-Grafik, darunter die Textzeilen mit den Tastenhinweisen.
 - Auf dem Titelbild gehen jetzt `F1` (Anleitung), `F5` (Erfolge) und `F7` (Ton).
 
-- Konami-Code auf dem Titelbild.
-
 ## v1.0.0
 
 Erste Veröffentlichung. Ausführlich: [docs/releases/v1.0.0.md](docs/releases/v1.0.0.md)
