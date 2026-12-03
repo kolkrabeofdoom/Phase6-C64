@@ -27,7 +27,7 @@ WHAT_rules := 500 Seeds (Ebenen, Sicht, Monster, Kampfwerte, Fallen)
 WHAT_combats := 600 komplette Kämpfe
 WHAT_runs := 150 komplette Läufe bis zum Tod
 
-.PHONY: all test test-host test-6502 tables music run clean
+.PHONY: all test test-host test-6502 tables music title run clean
 
 all: build/phase6.d64
 
@@ -62,6 +62,9 @@ tables:
 
 music:
 	python3 tools/gen-music.py
+
+title:
+	python3 tools/gen-title.py
 
 run: build/phase6.d64
 	$(X64) build/phase6.d64

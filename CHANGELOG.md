@@ -5,7 +5,8 @@
 - Eigene Musik für den C64 statt der kurzen Schleife aus dem Browserspiel: „Tiefe“ auf dem Titelbild,
   „Sequenz“ im Spiel, „Vorstoß“ beim Game Over. Neuer Abspieler mit Filter, Pulsbreiten-Modulation, Vibrato
   und Schlagzeug.
-- `F7` schaltet den Ton jetzt auch auf dem Titelbild.
+- Titelbild als Mehrfarben-Grafik, darunter die Textzeilen mit den Tastenhinweisen.
+- Auf dem Titelbild gehen jetzt `F1` (Anleitung), `F5` (Erfolge) und `F7` (Ton).
 
 ## v1.0.0
 

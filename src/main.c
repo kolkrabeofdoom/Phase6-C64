@@ -1,7 +1,5 @@
 // Phase Six: NEXUS – Labyrinth für den C64.
 //
-// Zwischenstand: Erkundung und Kampf sind spielbar. Es fehlen noch Spielstand auf Diskette,
-// Archiv und Erfolgsliste sowie der Ton.
 #include <c64/vic.h>
 #include <c64/cia.h>
 #include <c64/memmap.h>
@@ -15,10 +13,15 @@
 #include "ui/storage.h"
 #include "ui/pages.h"
 #include "ui/sound.h"
+#include "ui/title.h"
 
 // Speicher: BASIC wird ausgeblendet, das Programm darf bis $C000 reichen (dahinter liegen
-// Zeichensatz und Bildschirm). Dynamischen Speicher braucht das Spiel nicht.
-#pragma region(main, 0x0a00, 0xc000, , , {code, data, bss, heap, stack})
+// Zeichensatz und Bildschirm). Der Stapel liegt im alten Bildschirmspeicher $0400–$07FF, den
+// das Spiel nicht benutzt. Dynamischen Speicher braucht es nicht.
+//   $C000 Zeichensatz, $C800 Bildschirm, $CC00 Fenster des Entpackers (title.c)
+//   $E000 Titelbild, $FC00 dessen Farbmatrix (RAM unter dem Kernal)
+#pragma region(main, 0x0880, 0xc000, , , {code, data, bss, heap})
+#pragma region(lowstack, 0x0400, 0x0800, , , {stack})
 #pragma heapsize(0)
 #pragma stacksize(1024)
 
@@ -258,20 +261,23 @@ static void handle_death(void)
 static const u8 konami[8] = {IN_UP, IN_UP, IN_DOWN, IN_DOWN, IN_LEFT, IN_RIGHT, IN_LEFT, IN_RIGHT};
 
 // Rückgabe: true, wenn das Spiel mit dem Konami-Code gestartet wurde.
+static void title_texts(u8 incarnation)
+{
+	title_show();
+	scr_text_centered(TITLE_TEXT_ROW, txt_press_key, COL_LT_GREY);
+	if (!save_works)
+		scr_text_centered(TITLE_TEXT_ROW + 1, txt_save_failed, COL_ORANGE);
+	else if (incarnation > 0)
+	{
+		u8 x = scr_text(13, TITLE_TEXT_ROW + 1, txt_hud_incarnation, COL_MED_GREY);
+		scr_number(x + 1, TITLE_TEXT_ROW + 1, incarnation, COL_PURPLE);
+	}
+	scr_text_centered(TITLE_TEXT_ROW + 2, txt_keys_hint, COL_MED_GREY);
+}
+
 static bool title_screen(u8 incarnation)
 {
-	scr_clear();
-	scr_text_centered(8, txt_title, COL_CYAN);
-	scr_text_centered(10, txt_subtitle, COL_LT_BLUE);
-	if (incarnation > 0)
-	{
-		u8 x = scr_text(13, 14, txt_hud_incarnation, COL_MED_GREY);
-		scr_number(x + 1, 14, incarnation, COL_PURPLE);
-	}
-	scr_text_centered(18, txt_press_key, COL_LT_GREY);
-	scr_text_centered(22, txt_keys_hint, COL_DARK_GREY);
-	if (!save_works)
-		scr_text_centered(24, txt_save_failed, COL_ORANGE);
+	title_texts(incarnation);
 	snd_music(MUSIC_INTRO);
 
 #ifdef DEMO
@@ -280,14 +286,24 @@ static bool title_screen(u8 incarnation)
 	u8 pos = 0; // wie viele Schritte des Codes schon stimmen (8 Richtungen, dann B, dann A)
 	for (;;)
 	{
-		vic_waitFrame();
+		title_frame();
 		u8 in = input_poll();
 		if (in == IN_NONE)
 			continue;
-		if (in == IN_OTHER && input_key == 136) // F7: Ton an/aus
+		if (in == IN_OTHER)
 		{
-			snd_toggle();
-			continue;
+			if (input_key == 136) // F7: Ton an/aus
+			{
+				snd_toggle();
+				continue;
+			}
+			if (input_key == 134) // F3: Charakterwerte gibt es erst im Spiel
+				continue;
+			if (page_for_key(input_key)) // F1 Anleitung, F5 Erfolge
+			{
+				title_texts(incarnation);
+				continue;
+			}
 		}
 		if (in >= IN_UP && in <= IN_RIGHT)
 		{
@@ -394,6 +410,10 @@ static void play_run(u8 incarnation, u8 kill_bonus, bool with_konami)
 int main(void)
 {
 	mmap_set(MMAP_NO_BASIC);
+	// Bild aus, solange ausgepackt wird: Der Stapel liegt im Bildschirmspeicher von BASIC
+	vic.color_border = COL_BLACK;
+	vic.ctrl1 = 0x0b;
+	title_init(); // zuerst: gibt den Arbeitsspeicher im gepackten Bild frei
 	scr_init();
 	snd_init();
 	save_load();

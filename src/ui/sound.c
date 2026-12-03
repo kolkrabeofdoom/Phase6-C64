@@ -150,7 +150,7 @@ __interrupt void snd_tick(void)
 	if (new_row)
 	{
 		u16 row = music_row;
-		sidreg[0x16] = music_filter[song_filter[song] + (row >> 1)];
+		sidreg[0x16] = music_filter[song_filter[song] + (row >> 2)];
 		row++;
 		if (row == song_rows[song])
 			row = 0;

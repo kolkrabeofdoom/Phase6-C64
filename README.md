@@ -17,7 +17,8 @@ sondern nachweislich gleich (siehe [Regelwerk-Schutz](#regelwerk-schutz)).
 | 3 | Kampfbildschirm: Karten, Würfel, Aktionen, Reaktion, Protokoll | ✅ spielbar (im Emulator geprüft) |
 | 4 | Spielstand auf Diskette (Inkarnationen, LP-Bonus, Erfolge), Seiten für Hilfe, Charakterwerte und Erfolge | ✅ in VICE geprüft, auch das Speichern |
 | 5 | Effekte des Browserspiels und eigene Musik (drei Stücke) auf dem SID | ✅ im Emulator gemessen · Effekte in VICE probegehört |
-| 6 | Probespiel auf echter Hardware | offen (bisher nur VICE; Joystick ungetestet) |
+| 6 | Titelbild als Mehrfarben-Grafik mit Textzeilen darunter | ✅ im Emulator geprüft |
+| 7 | Probespiel auf echter Hardware | offen (bisher nur VICE; Joystick ungetestet) |
 
 Das Spiel ist von Anfang bis Tod spielbar, mit Ton und mit der Vorschau an den Kampfaktionen (mittlerer Schaden,
 Trefferchance, Chance fürs Entwaffnen und Ausweichen – als Tabellen aus den Formeln des Browserspiels, 460 Werte
@@ -59,7 +60,7 @@ Gedacht ist das Spiel für PAL-Geräte; auf NTSC läuft es, die Musik klingt dor
 - **IDDQD** eintippen: Unverwundbarkeit an/aus
 - **Konami-Code** auf dem Titelbild: ↑ ↑ ↓ ↓ ← → ← → B A – mit dem Joystick zweimal Feuer statt B und A.
   Der Lauf beginnt dann unverwundbar.
-- **Seiten (auf der Karte):** `F1` Spielanleitung, `F3` Charakterwerte, `F5` Erfolge
+- **Seiten:** `F1` Spielanleitung, `F3` Charakterwerte (nur im Spiel), `F5` Erfolge
 - **Ton an/aus:** `F7` (auf dem Titelbild und auf der Karte)
 
 ## Bauen
@@ -71,6 +72,7 @@ make                 # build/phase6.d64 und build/phase6.prg
 make test            # Regelkern prüfen
 make run             # in VICE starten
 make music           # Musiktabellen neu erzeugen (braucht Python 3)
+make title           # Titelbild neu umwandeln (braucht Python 3 mit Pillow und numpy)
 ```
 
 ### Veröffentlichen
@@ -119,6 +121,21 @@ dass der C64 an jeder Stelle dieselbe Meldung mit denselben Zahlen ausgibt.
 Das Browserspiel kennt keine Obergrenze für die Ebene. Auf dem C64 sind die Listen fest dimensioniert und
 reichen bis **Ebene 100** (125 Monster, 101 Fallen). Zähler (Schritte, Kills) laufen bis 65 535, Inkarnationen bis 255,
 der LP-Bonus aus dem letzten Leben ist auf 200 begrenzt.
+
+## Titelbild
+
+![Das Titelbild, umgerechnet auf die Farben und die Auflösung des C64](docs/images/titelbild-c64.png)
+
+`tools/gen-title.py` rechnet die Vorlage (`docs/images/titelbild-vorlage.png`) in ein Mehrfarben-Bitmap um:
+160 × 168 Punkte, 16 Farben, je Zelle Schwarz und drei weitere. Das Ergebnis liegt gepackt im Programm
+(`src/ui/title_data.h`, rund 6,5 KB).
+
+- **Bild und Text zugleich:** Oben steht die Grafik, die drei Zeilen darunter sind normaler Text. Umgeschaltet
+  wird in jedem Bild in einer schwarzen Zeile dazwischen (`src/ui/title.c`).
+- **Speicher:** Ausgepackt liegt das Bild im RAM unter dem Kernal (`$E000`). Der Platz des gepackten Bilds wird
+  nach dem Start als Arbeitsspeicher weiterverwendet (Kartenpuffer, Textpuffer), der Stapel liegt im
+  ungenutzten Bildschirmspeicher von BASIC – sonst hätte das Bild nicht mehr ins Programm gepasst.
+- Auf dem Titelbild gehen `F1` (Anleitung), `F5` (Erfolge) und `F7` (Ton).
 
 ## Ton
 

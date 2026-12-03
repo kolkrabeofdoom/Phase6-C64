@@ -6,8 +6,9 @@
 
 // Die Karte entsteht erst in einem Zwischenspeicher und wird dann zeilenweise auf den Bildschirm
 // kopiert – sonst würde bei jedem Schritt kurz die leere Karte ohne Figuren aufblitzen.
-static u8 map_code[MAZE_HEIGHT][MAZE_WIDTH];
-static u8 map_color[MAZE_HEIGHT][MAZE_WIDTH];
+// Die beiden Puffer liegen im Speicher des ausgepackten Titelbilds (siehe screen.h)
+#define map_code ((u8 (*)[MAZE_WIDTH])(title_blob + WORK_MAP_CODE))
+#define map_color ((u8 (*)[MAZE_WIDTH])(title_blob + WORK_MAP_COLOR))
 
 static void map_set(u8 x, u8 y, u8 code, u8 color)
 {

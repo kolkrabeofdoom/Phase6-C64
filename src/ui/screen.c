@@ -174,8 +174,6 @@ void scr_box(u8 x, u8 y, u8 w, u8 h, u8 color)
 
 // ---------------------------------------------------------------------------
 
-#define TEXT_BUFFER_SIZE 400
-u8 text_buffer[TEXT_BUFFER_SIZE];
 static u16 buffer_length;
 
 void buf_reset(void)

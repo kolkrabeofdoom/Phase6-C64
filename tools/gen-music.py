@@ -456,8 +456,8 @@ def export_header(songs, path):
             data.append(EV_END)
         filt_first.append(len(filt))
         total_frames = song.rows * song.speed
-        assert song.rows % 2 == 0
-        for row in range(0, song.rows, 2):
+        assert song.rows % 4 == 0
+        for row in range(0, song.rows, 4):
             cut = max(0, min(2047, round(song.filter_fn(row * song.speed, total_frames))))
             filt.append(cut >> 3)
 
@@ -516,7 +516,7 @@ def export_header(songs, path):
 {arr('u8', 'music_data', list(data), hx, 16)}
 // Anfang der drei Stimmen je Stück
 {arr('u16', 'song_voice', starts, '{}', 3)}
-// Filterverlauf (Register $D416), ein Wert je zwei Zeilen
+// Filterverlauf (Register $D416), ein Wert je vier Zeilen
 {arr('u8', 'music_filter', filt, '{}', 16)}
 {arr('u16', 'song_filter', filt_first)}
 {arr('u16', 'song_rows', [s.rows for s in songs])}

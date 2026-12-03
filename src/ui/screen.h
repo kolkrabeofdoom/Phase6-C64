@@ -42,7 +42,18 @@ u8 scr_wrap(u8 x, u8 y, u8 w, const u8 * text, u8 color);
 void scr_box(u8 x, u8 y, u8 w, u8 h, u8 color);
 
 // Text aus Bausteinen zusammensetzen (für Sätze mit Zahlen)
-extern u8 text_buffer[];
+// Arbeitsspeicher im gepackten Titelbild: Das Bild wird beim Start einmal ausgepackt
+// (title_init), danach ist sein Speicher frei. Aufteilung:
+//   0 … 650     Kartenpuffer Zeichen  (map.c)
+//   651 … 1301  Kartenpuffer Farben   (map.c)
+//   1302 … 1701 Textpuffer
+// tools/gen-title.py stellt sicher, dass das gepackte Bild mindestens so groß ist.
+extern u8 title_blob[];
+#define WORK_MAP_CODE 0
+#define WORK_MAP_COLOR 651
+#define WORK_TEXT 1302
+#define TEXT_BUFFER_SIZE 400
+#define text_buffer (title_blob + WORK_TEXT)
 void buf_reset(void);
 void buf_text(const u8 * text);
 void buf_char(u8 code);
