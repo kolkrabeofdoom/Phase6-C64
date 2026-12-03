@@ -1,6 +1,8 @@
 # Änderungen
 
-## Noch nicht veröffentlicht
+## v1.1.0 – „SIDICIOUS INTRO“
+
+Ausführlich: [docs/releases/v1.1.0.md](docs/releases/v1.1.0.md)
 
 - Eigene Musik für den C64 statt der kurzen Schleife aus dem Browserspiel: „Tiefe“ auf dem Titelbild,
   „Sequenz“ im Spiel, „Vorstoß“ beim Game Over. Neuer Abspieler mit Filter, Pulsbreiten-Modulation, Vibrato
@@ -9,6 +11,8 @@
   Titelbild), und die Musik pausiert dabei sauber, statt auf einem Ton hängen zu bleiben.
 - Titelbild als Mehrfarben-Grafik, darunter die Textzeilen mit den Tastenhinweisen.
 - Auf dem Titelbild gehen jetzt `F1` (Anleitung), `F5` (Erfolge) und `F7` (Ton).
+
+- Konami-Code auf dem Titelbild.
 
 ## v1.0.0
 

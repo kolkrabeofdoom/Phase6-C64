@@ -72,6 +72,9 @@ jobs:
           cp build/phase6.d64 "dist/phase6-c64-$TAG.d64"
           cp build/phase6.prg "dist/phase6-c64-$TAG.prg"
           cd dist && sha256sum phase6-c64-* > SHA256SUMS.txt && cat SHA256SUMS.txt
+          cd ..
+          # die Musikstücke einzeln, für SID-Player (die .prg-Hörproben bleiben draußen)
+          mkdir sid && python3 tools/gen-music.py --sid sid && cp sid/*.sid dist/
 
       - name: Release anlegen
         env:
