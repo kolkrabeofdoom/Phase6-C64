@@ -1,5 +1,13 @@
 # Änderungen
 
+## v1.1.1
+
+Ausführlich: [docs/releases/v1.1.1.md](docs/releases/v1.1.1.md)
+
+- Lizenz: Code unter GPL 3, Musik, Grafiken, Spieltexte und Dokumentation unter CC BY-NC-SA 4.0.
+- SID-Dateien nennen „Kolkrabe of Doom“ als Urheber.
+- Programm unverändert.
+
 ## v1.1.0 – „SIDICIOUS INTRO“
 
 Ausführlich: [docs/releases/v1.1.0.md](docs/releases/v1.1.0.md)
